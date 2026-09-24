@@ -1,5 +1,11 @@
 # fourcolor-lean
 
+> **Archived — superseded.** This port is no longer being worked on. A
+> complete Lean 4 formalization of the four colour theorem now exists:
+> [**corun1024/4ct**](https://github.com/corun1024/4ct) by Chris Emery,
+> following Gonthier and Werner's Coq proof, built on Mathlib. If you're
+> here for a Lean 4 four-colour theorem, go there instead.
+
 Lean 4 port of Georges Gonthier et al.'s formal Four Color Theorem proof, translated from Rocq/Coq. Upstream Rocq source: <https://github.com/rocq-community/fourcolor>. Background paper: ["A computer-checked proof of the Four Colour Theorem" (Gonthier)](https://www.cse.chalmers.se/~abela/lehre/WS05-06/CAFR/4colproof.pdf).
 
 ## Progress
