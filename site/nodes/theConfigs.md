@@ -5,7 +5,7 @@ summary: "A list of 633 `Config` records — a symmetry flag, a contract (edge i
 review: draft
 authors: ["claude (for @tangentstorm)"]
 caveats:
-  - "`theConfigs` is **data**, not a theorem. It asserts nothing. The claim that each entry is reducible is [Reducibility](#/node/Reducibility), discharged by 349 generated certificate modules; the claim that every minimal counter-example contains one of them is the seven [ExcludedArity](#/node/ExcludedArity) presentations."
+  - "`theConfigs` is **data**, not a theorem. It asserts nothing. The claim that each entry is reducible is [Reducibility](#/node/Reducibility), discharged by 349 certificate modules; the claim that every minimal counter-example contains one of them is the seven [ExcludedArity](#/node/ExcludedArity) presentations."
   - "The file header says the configurations were translated *mechanically* from `configurations.v` of the Coq development (CeCILL-B). The data is Gonthier and Werner's, which is Robertson–Sanders–Seymour–Thomas's. Upstream's LICENSE records this; no Coq source text is copied, but the data is a translation and must keep that credit."
   - "Configuration numbering is off by one from the list index: upstream's docstring says *configuration number `n` has index `n - 1`*, so `cf001` is `theConfigs[0]`."
   - "`theorem length_theConfigs : theConfigs.length = 633 := rfl` works in `Configurations.lean` only with `set_option maxRecDepth 8000`. In `Complete.lean` the same fact is re-proved as `theConfigs_length … := by decide +kernel`, because `rfl` there would unfold the whole literal list. The two are different proofs of the same statement, in different modules, for memory reasons."
@@ -115,7 +115,7 @@ Ring size 6 to 14 is the familiar range from the Robertson–Sanders–Seymour�
 
 Three consumers:
 
-1. [Reducibility](#/node/Reducibility) — `ReducibleInRange 0 theConfigs.length theConfigs`, i.e. every entry is [CfReducible](#/node/CfReducible). This is the hypothesis `hred` of [fourColorTheorem_of_checks](#/node/fourColorTheorem_of_checks), discharged by 349 generated modules.
+1. [Reducibility](#/node/Reducibility) — `ReducibleInRange 0 theConfigs.length theConfigs`, i.e. every entry is [CfReducible](#/node/CfReducible). This is the hypothesis `hred` of [fourColorTheorem_of_checks](#/node/fourColorTheorem_of_checks), discharged by 349 certificate modules.
 2. `theQuizTree` / `theRedpart` — a decision tree computed from the configurations, which given a part (a description of a dart's second neighbourhood) answers whether every map matching that part must contain one of the 633 kernels. `fit_theQuizTree` is the link: if the tree fits at a dart of a plain cubic map, some configuration's kernel is embedded there, possibly after mirroring.
 3. `Complete.lean`'s `theConfigs_length`, needed to match `reducible_all : ReducibleInRange 0 633 theConfigs` against the definition.
 

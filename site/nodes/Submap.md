@@ -21,7 +21,7 @@ quiz:
     type: choice
     choices: ["Each colour class sits inside a region of m", "Each region of m sits inside a colour class of k", "The two have the same regions", "The colour classes are disjoint from the regions"]
     answer: 1
-    explain: "`Submap m k` means `∀ z, m z ⊆ k z`: a whole country is contained in one colour class. The docstring on the field says *Regions of `m` get a single colour* (RealPlane.lean:176-177). The other direction would be false — a colour class normally holds several countries."
+    explain: "`Submap m k` means `∀ z, m z ⊆ k z`: a whole country is contained in one colour class. The docstring on the field says *Regions of `m` get a single colour* (RealPlane.lean:175-176). The other direction would be false — a colour class normally holds several countries."
   - q: "Does `Submap m₁ m₂` imply `cover m₁ ⊆ cover m₂`?"
     type: choice
     choices: ["Yes", "No", "Only if both maps are plain"]

@@ -79,4 +79,4 @@ Three uses, all load-bearing:
 - **[notCorner](#/node/notCorner)** uses `AtMostRegions 2 (cornerMap m z)` to say *at most two regions meet at `z`*.
 - **`FiniteSimpleMap`** (RealPlane.lean:144) adds `∃ n, AtMostRegions n m` to [SimpleMap](#/node/SimpleMap), giving the finite case that the compactness argument in [fourColorTheorem_of_finite](#/node/fourColorTheorem_of_finite) reduces to.
 
-`Nonvacuity.not_colorable` (Nonvacuity.lean:96) is the pigeonhole converse: `n+1` pairwise [adjacent](#/node/Adjacent) regions cannot satisfy `ColorableWith n`, because two of the `n` representatives would have to serve the same colour. That is what makes `4` tight rather than decorative.
+`Nonvacuity.not_colorable` (Nonvacuity.lean:96) is the pigeonhole converse: `n+1` pairwise [adjacent](#/node/Adjacent) regions cannot satisfy `ColorableWith n`, because two of the `n+1` regions would have to land in the same one of the `n` colour classes. That is what makes `4` tight rather than decorative.

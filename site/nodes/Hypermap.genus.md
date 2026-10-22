@@ -106,6 +106,6 @@ proved by induction on `Fintype.card D` using the **Walkup construction** (delet
 
 ### Where it sits
 
-[Hypermap.Planar](#/node/Hypermap.Planar) is `genus = 0`, and that is how planarity enters the four-colour proof: as arithmetic on orbit counts. From there, `Hypermap.Planar.jordan` (in `Jordan.lean`, by a 640-line induction) gives the combinatorial Jordan curve property, which is what the configuration and discharging machinery actually uses. The reverse implication `Jordan → Planar` is one of the two Coq results upstream deliberately did not port, since nothing needs it.
+[Hypermap.Planar](#/node/Hypermap.Planar) is `genus = 0`, and that is how planarity enters the four-colour proof: as arithmetic on orbit counts. From there, `Hypermap.Planar.jordan` (`Jordan.lean:643`, the last theorem of that 650-line file, by an induction on the dart count in `jordan_of_card_le`) gives the combinatorial Jordan curve property, which is what the configuration and discharging machinery actually uses. The reverse implication `Jordan → Planar` is one of the two Coq results upstream deliberately did not port, since nothing needs it.
 
 `genus` is `usedBy` 21 declarations, mostly the invariance lemmas (`genus_dual`, `genus_mirror`, `genus_permN`, `genus_permF`, `genus_cube`, `genus_walkupE_eq`) that let the proof move between a map and its relatives without recomputing anything. See also [Hypermap](#/node/Hypermap) for what the three permutations are.

@@ -16,7 +16,7 @@ quiz:
     type: choice
     choices: ["Yes, vacuously", "No, there is no rectangle to exhibit", "Only in Mathlib's sense, not the elementary one"]
     answer: 0
-    explain: "`IsOpenRegion r` begins `∀ z ∈ r`, and there is no such `z`. `isOpenRegion_empty` (Finitize.lean:95) is proved by `intro z hz; simp at hz`. This matters: for a plain map, every uncovered point has `m z = ∅`, and `SimpleMap.isOpen` is required at *every* point."
+    explain: "`IsOpenRegion r` begins `∀ z ∈ r`, and there is no such `z`. `isOpenRegion_empty` (Finitize.lean:95) is proved by `intro z hz; simp only [Set.mem_empty_iff_false] at hz`. This matters: for a plain map, every uncovered point has `m z = ∅`, and `SimpleMap.isOpen` is required at *every* point."
   - q: "Which is the correct reading of `∃ u : Rect, z ∈ u.toRegion ∧ u.toRegion ⊆ r`?"
     type: choice
     choices: ["Some rectangle is contained in r", "Some rectangle contains z", "Some rectangle contains z and is contained in r", "Every rectangle containing z is contained in r"]

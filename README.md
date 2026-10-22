@@ -47,11 +47,12 @@ cd 4ct
 ./build.sh
 ```
 
-Upstream's figures: about 7.5 core-hours of kernel work (40 minutes on 64 threads), and one
-certificate module peaks at 20.5 GB of RAM, so a full build needs a machine with more than
-about 24 GB. A plain `lake build` rebuilds everything too; see 4ct/README.md. Building only the
-mathematics (`FourColor.Main`, 60 modules, a few minutes) is enough to regenerate the site's
-declaration graph; see CONTRIBUTING.md.
+Upstream's figures: about 7.5 core-hours of kernel work (40 minutes on a 64-thread machine
+with 94 GB). One certificate module, `FourColor.Bulk.Cfg.Hyb218B`, peaks at 20.5 GB of RAM
+(`4ct/scripts/module_cost.tsv`), so a full build needs well over 20 GB. A plain `lake build`
+rebuilds everything too; see 4ct/README.md. Building only the mathematics
+(`FourColor.Main` and `FourColor.RealPlaneMathlib`, 61 modules, a few minutes) is enough to
+regenerate the site's declaration graph; see CONTRIBUTING.md.
 
 ## Layout
 

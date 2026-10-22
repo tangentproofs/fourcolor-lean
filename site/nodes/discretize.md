@@ -64,7 +64,7 @@ quiz:
       - "that `G` has one dart per region of `m`"
     answer: 1
     explain: "`∃ (E : Type) (_ : Finite E) (G : Hypermap E), G.PlanarBridgeless ∧ (G.FourColorable → ColorableWith 4 m)`. Only the one-way implication is claimed. Colourability of `G` is supplied separately, by [fourColorTheorem_of](#/node/fourColorTheorem_of)."
-  - q: "Which hypothesis of `FiniteSimpleMap` is used in step 2, the adjacency boxes?"
+  - q: "What does step 2, the choice of adjacency boxes, actually rely on?"
     type: choice
     choices:
       - "connectedness of the regions"
@@ -72,7 +72,7 @@ quiz:
       - "openness of the regions"
       - "none; step 2 is purely combinatorial"
     answer: 1
-    explain: "`Adjacent m z₁ z₂ := z₂ ∉ m z₁ ∧ (notCorner m ∩ border m z₁ z₂).Nonempty` (RealPlane.lean). `exists_adjbox` needs the border point to lie in [notCorner](#/node/notCorner) so that a small rectangle around it meets only those two regions. At a corner where three or more regions meet, no such rectangle exists."
+    explain: "`Adjacent m z₁ z₂ := z₂ ∉ m z₁ ∧ (notCorner m ∩ border m z₁ z₂).Nonempty` (RealPlane.lean). `exists_adjbox` needs the border point to lie in [notCorner](#/node/notCorner) so that a small rectangle around it meets only those two regions; at a corner where three or more regions meet, no such rectangle exists. Of the `SimpleMap` fields it uses only `plain` (through `not_three_closures`, Discretize.lean:453) — openness is spent in step 3, connectedness in step 4."
   - q: "Where is `IsConnectedRegion` actually used in the proof?"
     type: choice
     choices:

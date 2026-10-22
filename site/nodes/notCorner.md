@@ -19,7 +19,7 @@ quiz:
     type: choice
     choices: ["Yes", "No"]
     answer: 1
-    explain: "No: the origin is in the closure of all four regions, and two representatives cannot catch four pairwise-distinct regions. Checked in Lean against this build in general form — three pairwise distinct regions whose closures all contain `z` already force `z ∉ notCorner m`. The same argument is `not_three_closures` (Discretize.lean:372)."
+    explain: "No: the origin is in the closure of all four regions, and two representatives cannot catch four pairwise-distinct regions. Checked in Lean against this build in general form — for a **plain** map, three pairwise distinct regions whose closures all contain `z` already force `z ∉ notCorner m`. The same argument is `not_three_closures` (Discretize.lean:372)."
   - q: "For the empty map `fun _ => ∅`, which points are in `notCorner`?"
     type: choice
     choices: ["None", "Only the origin", "All of them"]
@@ -85,7 +85,7 @@ Discretize.lean:372. Three distinct region representatives, all of whose closure
 
 ### Where it sits
 
-`notCorner` has one consumer, [Adjacent](#/node/Adjacent):
+`notCorner` feeds exactly one definition, [Adjacent](#/node/Adjacent):
 
 ```lean
 def Adjacent (m : PlaneMap) (z₁ z₂ : Point) : Prop :=

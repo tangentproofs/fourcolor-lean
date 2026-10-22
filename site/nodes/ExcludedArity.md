@@ -8,7 +8,7 @@ caveats:
   - "`ExcludedArity` is *relative*: it is an implication whose antecedent `Red` is the soundness of a reducibility test. `exclude5 … exclude11` are proved with `Red := RedpartSound theRedpart` and are therefore conditional theorems until [Reducibility](#/node/Reducibility) is discharged. That split is deliberate — the presentation scripts can be checked before the certificates exist."
   - "`Red` is an arbitrary `Prop` in the definition. Nothing in `ExcludedArity` ties it to reducibility; the tie is made by `succeed_by_reducibility` and `succeed_by_hubcap`, which take a `RedpartSound redp` argument."
   - "`ValidHub G x` carries three fields: `mce : G.MinimalCounterExample`, `pentagonal : G.Pentagonal`, and `pos : 0 < G.dscore x`. Upstream's comment says pentagonality travels with the hub because Coq imported it from `birkhoff.v`; `Birkhoff.lean` is now ported, so `MinimalCounterExample.pentagonal` makes the second field derivable from the first — and `Unavoidability.lean` builds the hub as `⟨hmin, hmin.pentagonal, hx⟩`."
-  - "The seven scripts are mechanical translations of Coq's `present5.v` … `present11.v` (CeCILL-B); their headers say so. They are 406 Lean modules totalling about half a million lines, and every side condition in them is a `decide +kernel` computation. None of them was built on this box, except that the coordinator reports some of Present5/6/9/10/11 building; the numbers quoted here come from the source and from upstream's cost table."
+  - "The seven scripts are mechanical translations of Coq's `present5.v` … `present11.v` (CeCILL-B); their headers say so. They are 405 generated Lean modules totalling about half a million lines, and every side condition in them is a `decide +kernel` computation. None of them was built on this box, except that the coordinator reports some of Present5/6/9/10/11 building; the numbers quoted here come from the source and from upstream's cost table."
   - "The `discharge` widget below uses an *illustrative* rule (charge `6 − degree`, degree-5 faces sending 1/5 to each degree-≥7 neighbour). It is **not** `theDrules`, which has 71 entries and transfers one unit per matching second-neighbourhood pattern."
 widgets:
   - type: discharge
@@ -121,7 +121,7 @@ theorem exclude11 : ExcludedArity (RedpartSound theRedpart) 11 := by
   exact s11_step316 hred L0_1
 ```
 
-Two splits at the top, and the two branches are 2,199 lines of generated lemmas in `Present11Step1.lean` plus six `…Chk…` modules of hubcap checks. `Present8.lean` is similar but uses `succeed_by_similarity` at the top level:
+One split at the top, and its two branches are 2,199 lines of generated lemmas in `Present11Step1.lean` plus six `…Chk…` modules of hubcap checks. `Present8.lean` is similar but uses `succeed_by_similarity` at the top level:
 
 ```lean
   refine succeed_by_split .spoke 7 5 true (by decide +kernel) ?_ ?_
@@ -134,7 +134,7 @@ Two splits at the top, and the two branches are 2,199 lines of generated lemmas 
   exact s8_step115 hred L0_1
 ```
 
-Across the seven arities: 406 modules, of which 339 are `…Chk…` hubcap-check modules, 37 are `…Step…` modules and 15 are `…Hub…` modules. Arity 7 is the worst, with 129 modules; arity 5 needs only four. Upstream's cost table puts the whole lot at 3.9 core-hours of kernel time.
+Across the seven arities: 405 generated modules — 339 `…Chk…` hubcap-check modules, 37 `…Step…` modules, 15 `…Hub…` modules, seven `…Defs…` modules and the seven top-level scripts; with the hand-written `Present.lean` that is the 406 of upstream's cost table. Arity 7 is the worst, with 129 modules; arity 5 needs only four. Upstream's cost table puts the whole lot at 3.9 core-hours of kernel time.
 
 ### Why the memory budget shows up in the statement
 

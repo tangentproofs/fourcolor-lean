@@ -9,7 +9,7 @@ caveats:
   - "`Coloring.edge : ∀ x, k (G.edge x) ≠ k x` compares `x` with `edge x` only — one step, not the whole edge orbit. For a *plain* map (`edge` an involution) that is the same thing; for a general hypermap it is weaker than asking the whole `edge` orbit to be rainbow."
   - "This is the *map* colouring (constant on faces). The dual notion, `GraphColoring`, is constant on *nodes*; `coloring_dual_iff` says colouring `G.dual` is graph-colouring `G`. The four-colour theorem is about the map version."
   - "Nothing here says the four colours are all used, or that `G` is planar. A hypermap can be four-colourable and have genus 7."
-  - "Four-colourability of a finite hypermap is *decidable* (`Hypermap.decidableFourColorable`), by searching all `4 ^ |D|` functions. That instance is not how the proof settles anything at scale — the reducibility engine exists precisely because brute force is hopeless — but it is used for small configuration maps."
+  - "Four-colourability of a finite hypermap is *decidable* (`Hypermap.decidableFourColorable`), by searching all `4 ^ |D|` functions. Nothing in the development actually uses that instance (its `usedBy` is empty): brute force is hopeless at any interesting size, which is why the reducibility engine exists."
 widgets:
   - type: hypermap
     title: "Colour the faces of a tetrahedron"
@@ -67,7 +67,7 @@ quiz:
       - "decidable only for plain maps"
       - "decidable only for planar maps"
     answer: 1
-    explain: "`Hypermap.decidableFourColorable` exists, since `D → Color` is a finite type with a decidable predicate on it. Deciding it this way costs `4 ^ |D|`, which is why the reducibility engine exists — see [CfReducible](#/node/CfReducible)."
+    explain: "`Hypermap.decidableFourColorable` exists, since `D → Color` is a finite type with a decidable predicate on it. Deciding it this way costs `4 ^ |D|`, which is why the reducibility engine exists and why no declaration in the development uses this instance — see [CfReducible](#/node/CfReducible)."
 ---
 
 ## Plain English

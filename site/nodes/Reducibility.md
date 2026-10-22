@@ -8,7 +8,7 @@ caveats:
   - "This is a `Prop`, i.e. a *statement*. It is proved in `Complete.lean` as `reducibility`, from `reducible_all : ReducibleInRange 0 633 theConfigs` in the **generated, not committed** module `FourColor/Reduce/All.lean`, which chains the 633 per-configuration certificates. Neither that module nor the certificates it chains were built on this box."
   - "Only **C**-reducibility is used. D-reducible configurations in the source data were completed with an arbitrary contraction, so the check is uniform; upstream's `CfReducible.lean` docstring says so explicitly."
   - "`ReducibleInRange j₁ j₂ cfs := ∀ i, j₁ ≤ i → i < j₂ → CfReducible cfs[i]!` uses `getElem!`, which returns the `Inhabited` default `cf000` out of range rather than failing. Inside `[0, theConfigs.length)` that never happens; the shape is chosen so job files can discharge one index at a time."
-  - "The soundness chain from `Reducibility` to what the presentation scripts need is `cfReducible_of_mem → not_fit_theQuizTree → redpartSound_theRedpart`, and the last step also uses `MinimalCounterExample.plainCubicPentagonal` and `not_embed_reducible` (the 4,471-line `Embed.lean`). Reducibility of the configurations is necessary but far from sufficient on its own."
+  - "The soundness chain from `Reducibility` to what the presentation scripts need is `cfReducible_of_mem → not_fit_theQuizTree → redpartSound_theRedpart`, and the last step also uses `MinimalCounterExample.plainCubicPentagonal` and `not_embed_reducible` (the 4,532-line `Embed.lean`). Reducibility of the configurations is necessary but far from sufficient on its own."
 widgets:
   - type: outline
     title: "From 633 certificates to a hypothesis the scripts can use"
@@ -116,7 +116,7 @@ theorem reducibility : Reducibility := by
   exact reducible_all
 ```
 
-`reducible_all : ReducibleInRange 0 633 theConfigs` is built by `scripts/gen_certificates.sh` out of 62 bulk groups, 110 residual walks and 152 bridge modules — 349 modules, 3.5 core-hours of kernel work, and the single worst module peaks above 20 GB of RAM.
+`reducible_all : ReducibleInRange 0 633 theConfigs` is built by `scripts/gen_certificates.sh` out of 62 bulk groups, 110 residual walks and 152 bridge modules — 324 generated modules. With the committed soundness modules under them (20 in `FourColor/Bulk/`, four `Mask*.lean`) that is the 349-module, 3.5-core-hour reducibility row of upstream's cost table, and the single worst module peaks above 20 GB of RAM.
 
 The granularity is forced by the kernel's memory behaviour. `reducible_range_one_num` exists so one configuration can be one declaration:
 
@@ -143,7 +143,7 @@ theorem not_fit_theQuizTree (hred : Reducibility) (hmin : G.MinimalCounterExampl
 theorem redpartSound_theRedpart (hred : Reducibility) : RedpartSound theRedpart
 ```
 
-The middle step is where the two halves meet: if the quiz tree fitted at a dart of a [minimal counter-example](#/node/Hypermap.MinimalCounterExample), `fit_theQuizTree` would hand you an embedded kernel of one of the 633 configurations (possibly in the mirror map, which is why `MinimalCounterExample.mirror` exists), and `not_embed_reducible` — the last theorem of the 4,471-line `Embed.lean` — says a C-reducible configuration cannot be embedded in a minimal counter-example. Contradiction.
+The middle step is where the two halves meet: if the quiz tree fitted at a dart of a [minimal counter-example](#/node/Hypermap.MinimalCounterExample), `fit_theQuizTree` would hand you an embedded kernel of one of the 633 configurations (possibly in the mirror map, which is why `MinimalCounterExample.mirror` exists), and `not_embed_reducible` — the last theorem of the 4,532-line `Embed.lean` — says a C-reducible configuration cannot be embedded in a minimal counter-example. Contradiction.
 
 ### Where it sits
 

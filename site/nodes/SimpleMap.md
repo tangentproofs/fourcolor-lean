@@ -40,7 +40,7 @@ quiz:
     type: choice
     choices: ["Nothing; it is a convenience", "Connectedness: an *empire* with separated pieces can force more than four colours", "Openness: closed regions are easier", "Plainness: the colouring would still work"]
     answer: 1
-    explain: "Connectedness is the classical reason the four colour theorem is about *maps* and not arbitrary set systems: allow a country to be two disjoint pieces that must share a colour and arbitrarily many colours can be forced. (That is standard mathematical folklore, stated here as background, not as something this Lean file proves.)"
+    explain: "Connectedness is the classical reason the four colour theorem is about *maps* and not arbitrary set systems. Allow a country two disjoint pieces that must share a colour and four colours no longer suffice: twelve are needed, and twelve are enough (Heawood's empire problem; Jackson and Ringel for general *m*-pires, where the answer is 6*m*). Only with no bound at all on the number of pieces does no fixed number of colours work. (Literature, stated here as background, not as something this Lean file proves.)"
 ---
 
 ## Plain English

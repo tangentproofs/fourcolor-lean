@@ -15,13 +15,13 @@ widgets:
       steps:
         - text: "hred : Reducibility — every one of the 633 configurations in theConfigs is C-reducible"
           link: Reducibility
-          note: "Discharged in Complete.lean by `reducible_all`, generated from 349 certificate modules (3.5 core-hours of kernel work)."
+          note: "Discharged in Complete.lean by `reducible_all`; upstream's cost table puts the reducibility side at 349 modules and 3.5 core-hours of kernel work."
           hard: true
         - text: "redpartSound_theRedpart hred : RedpartSound theRedpart"
           note: "RedpartSound.lean. Converts reducibility of the database into: a part that `theRedpart` accepts fits no dart of a minimal counter-example. This is the hypothesis every presentation script carries."
         - text: "e5 … e11 : ExcludedArity (RedpartSound theRedpart) n, for n = 5,6,7,8,9,10,11"
           link: ExcludedArity
-          note: "Discharged by Present5.lean … Present11.lean — 406 generated modules, 3.9 core-hours."
+          note: "Discharged by Present5.lean … Present11.lean — 405 generated modules (406 with the hand-written `Present.lean`, which is upstream's cost-table figure), 3.9 core-hours."
           hard: true
         - text: "Hypermap.not_minimalCounterExample: no hypermap is a minimal counter-example"
           link: Hypermap.not_minimalCounterExample

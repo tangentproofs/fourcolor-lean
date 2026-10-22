@@ -8,7 +8,7 @@ caveats:
   - "Eight hypotheses, all conditional on the same `RedpartSound theRedpart`. The theorem is therefore relative until [Reducibility](#/node/Reducibility) is discharged. Upstream's file comment: *The scripts themselves are hypotheses here, so that the collation is checked independently of the computations that discharge them.*"
   - "`[Finite D]` with `D : Type` — universe 0 only, matching `ExcludedArity` and the `unavoidability` hypothesis of [fourColorTheorem_of](#/node/fourColorTheorem_of)."
   - "The charge argument is *not* re-derived here. `Hypermap.posz_dscore` (some face is positively charged) and `Hypermap.dscore_cap1` (a uniform bound on per-dart transfer bounds the arity of a charged face) live in `Discharge.lean`; `posz_dscore` rests on `sum_dscore_transversal`, which is Euler's formula for planar plain cubic connected maps in disguise."
-  - "Only this file plus `dscore1_le_five` constitute `Unavoidability.lean` — 75 lines. The 406 generated `Present*` modules sit under its seven hypotheses."
+  - "Only this theorem and `dscore1_le_five` constitute `Unavoidability.lean` — 79 lines. The 405 generated `Present*` modules sit under its seven hypotheses."
 widgets:
   - type: walkthrough
     title: "Step through the proof (Unavoidability.lean, lines 48-75)"
@@ -104,7 +104,7 @@ quiz:
       - "planar, bridgeless, plain, precubic; all four are fields"
       - "plain, cubic, pentagonal, connected; `pentagonal` is a theorem"
     answer: 0
-    explain: "`⟨⟨⟨hmin.plain, hmin.cubic⟩, hmin.connected⟩, hmin.planar⟩`. `plain` and `planar` are projections of `base : PlanarBridgelessPlainPrecubic`; `MinimalCounterExample.cubic` and `.connected` are theorems in `Coloring.lean` (the structure only assumes *pre*cubic)."
+    explain: "`⟨⟨⟨hmin.plain, hmin.cubic⟩, hmin.connected⟩, hmin.planar⟩`. `plain` and `planar` are projections of `base : PlanarBridgelessPlainPrecubic`; `MinimalCounterExample.cubic` (Coloring.lean:449) and `.connected` (Patch.lean:1687) are theorems (the structure only assumes *pre*cubic)."
   - q: "True or false: this theorem performs a kernel computation."
     type: choice
     choices: ["True", "False"]

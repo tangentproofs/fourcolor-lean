@@ -113,7 +113,7 @@ The structure deliberately assumes less than is true, and the extra properties a
 | derived | where | how |
 |---|---|---|
 | `H.Cubic` | `Coloring.lean:449` | a node of two darts is removable by two Walkup transforms |
-| `H.Connected` | `Coloring.lean` | a smaller component would itself be a counter-example |
+| `H.Connected` | `Patch.lean:1687` | a smaller component would itself be a counter-example |
 | `H.Pentagonal` (`∀ x, 4 < arity x`) | `Birkhoff.lean:2164` | faces of arity 2, 3, 4 give reducible rings |
 | `H.mirror.MinimalCounterExample` | `Coloring.lean` | all four base conditions and colourability are mirror-invariant |
 

@@ -12,7 +12,7 @@ caveats:
   - "Planarity alone does not make a hypermap colourable. `discretize` delivers `PlanarBridgeless`, and the four-colour argument additionally needs plain + precubic, obtained via the cube construction."
 widgets:
   - type: hypermap
-    title: "Genus zero and genus one, side by side"
+    title: "A genus-one hypermap: two loops at one node, so not planar"
     config:
       preset: torus
       show: [cycles, euler, planar]

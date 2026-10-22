@@ -40,7 +40,7 @@ widgets:
             theorem exclude5 : ExcludedArity (RedpartSound theRedpart) 5
             ...
             theorem exclude11 : ExcludedArity (RedpartSound theRedpart) 11
-          note: "Present5.lean … Present11.lean, generated from Coq's present5.v … present11.v. 406 modules in all, including 339 `…Chk…` modules of hubcap checks, each a decide +kernel computation in its own declaration so the kernel can release memory between them."
+          note: "Present5.lean … Present11.lean, generated from Coq's present5.v … present11.v. 405 generated modules, including 339 `…Chk…` modules of hubcap checks, each a decide +kernel computation in its own declaration so the kernel can release memory between them; upstream's cost table counts 406, adding the hand-written Present.lean."
           link: ExcludedArity
           uses: [ExcludedArity]
           hard: true
@@ -176,7 +176,7 @@ theorem fourColorTheorem : FourColorTheorem :=
 
 ### In one breath
 
-Suppose some map needed five colours. Shrink it to the smallest such map. Shrink it further: approximate it by a finite combinatorial gadget (a [hypermap](#/node/Hypermap)), make every country a triangle meeting exactly three others, and you get a *minimal counter-example* — the smallest planar map that is not four-colourable. Now play a counting game: give every country a charge of `10 × (6 − number of its sides)`, and Euler's formula says the charges add up to 120, so somebody is in credit. Pass charge around by a fixed list of 71 rules; somebody is still in credit, and a positively charged country must have between five and eleven sides. For each of those seven cases, a mechanical case analysis shows the neighbourhood of that country must contain one of 633 specific patches of map. And each of those 633 patches is *reducible*: if it appeared, you could four-colour a smaller map and then repair the colouring (by swapping colours along Kempe chains) to four-colour the original — contradicting minimality. So the smallest counter-example doesn't exist, so there is none.
+Suppose some map needed five colours. Shrink it to the smallest such map. Shrink it further: approximate it by a finite combinatorial gadget (a [hypermap](#/node/Hypermap)), make every edge have exactly two sides and every corner a meeting of exactly three countries (that is the *cube* construction: plain and cubic), and you get a *minimal counter-example* — the smallest planar map that is not four-colourable. Now play a counting game: give every country a charge of `10 × (6 − number of its sides)`, and Euler's formula says the charges add up to 120, so somebody is in credit. Pass charge around by a fixed list of 71 rules; somebody is still in credit, and a positively charged country must have between five and eleven sides. For each of those seven cases, a mechanical case analysis shows the neighbourhood of that country must contain one of 633 specific patches of map. And each of those 633 patches is *reducible*: if it appeared, you could four-colour a smaller map and then repair the colouring (by swapping colours along Kempe chains) to four-colour the original — contradicting minimality. So the smallest counter-example doesn't exist, so there is none.
 
 That is Gonthier and Werner's architecture, which is Robertson–Sanders–Seymour–Thomas's architecture, which is Appel and Haken's architecture. (Literature, not Lean: Kempe's 1879 "proof" stood for eleven years; Appel–Haken 1976 was the first real one; RSST 1997 cut it down; Gonthier's 2005 Coq formalisation is what this development follows.)
 
