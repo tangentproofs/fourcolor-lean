@@ -1,15 +1,13 @@
-name: Build blueprint
+name: Build blueprint (old port, manual only)
 
+# The old, incomplete port's blueprint. It no longer runs on push: GitHub Pages
+# for this repo now serves the informalization site (.github/workflows/site.yml),
+# and two workflows deploying to Pages would overwrite each other.
 on:
-  push:
-    branches: [main, master]
-  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: blueprint-${{ github.ref }}
@@ -74,20 +72,8 @@ jobs:
           cp -r blueprint/web/* _site/ || true
           cp blueprint/print/print.pdf _site/blueprint.pdf || true
 
-      - name: Upload Pages artifact
-        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
-        uses: actions/upload-pages-artifact@v3
+      - name: Upload blueprint as a build artifact (not deployed to Pages)
+        uses: actions/upload-artifact@v4
         with:
+          name: blueprint
           path: _site
-
-  deploy:
-    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
