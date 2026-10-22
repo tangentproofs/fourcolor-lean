@@ -1,0 +1,17 @@
+{
+  "name": "fourcolor-informal",
+  "private": true,
+  "type": "module",
+  "description": "Informalization site for the Lean 4 four colour theorem (corun1024/4ct)",
+  "scripts": {
+    "validate": "node tools/build_site.mjs --check",
+    "build": "node tools/build_site.mjs",
+    "test": "node tools/test_regex.mjs && node tools/test_widgets.mjs && node tools/build_site.mjs --check",
+    "serve": "node tools/build_site.mjs && python3 -m http.server -d dist 8765"
+  },
+  "dependencies": {
+    "ajv": "^8.17.1",
+    "js-yaml": "^4.1.0",
+    "marked": "^14.1.4"
+  }
+}

@@ -19,3 +19,7 @@ blueprint/src/*.paux
 
 # comparator scratch
 _site/
+
+# informalization site
+site/node_modules/
+site/dist/
