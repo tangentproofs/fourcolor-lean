@@ -15,22 +15,37 @@ export const h = (tag, attrs = {}, ...kids) => {
 
 export const svg = (tag, attrs = {}, ...kids) => {
   const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
-  for (const [k, v] of Object.entries(attrs)) if (v != null) el.setAttribute(k, String(v));
-  for (const c of kids.flat()) if (c != null) el.append(c);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v == null) continue;
+    if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, String(v));
+  }
+  for (const c of kids.flat()) if (c != null) el.append(c.nodeType ? c : document.createTextNode(String(c)));
   return el;
 };
 
 export const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-export const W = (w) => (w === "" ? "ε" : esc(w));
-export const wordSpan = (w, cls = "") => `<span class="${cls}">${W(w)}</span>`;
 export const field = (label, input) => h("label", {}, label + " ", input);
 export const row = (...kids) => h("div", { class: "row" }, ...kids);
 export const btn = (label, onclick, attrs = {}) => h("button", { ...attrs, onclick }, label);
 export const yes = (b, y = "yes", n = "no") =>
   b ? `<b style="color:var(--green)">${y}</b>` : `<b style="color:var(--pink)">${n}</b>`;
 
-export const parseAlphabet = (s) => [...new Set([...String(s).replace(/[\s,{}]/g, "")])].filter((c) => /[a-z]/.test(c));
-export const parseList = (s) => String(s).split(/[\s,]+/).filter(Boolean).map((x) => (x === "ε" || x === "[]" ? "" : x));
+// A <select> bound to a list of option values.
+export const select = (values, value, onchange, labels = null) => {
+  const s = h("select", { onchange: (e) => onchange(e.target.value) },
+    values.map((v, i) => h("option", { value: v }, labels ? labels[i] : v)));
+  s.value = value;
+  return s;
+};
+export const num = (value, min, max, oninput, width = "4.5em") =>
+  h("input", { type: "number", value, min, max, style: `width:${width}`, oninput: (e) => oninput(+e.target.value) });
+
+// A footer line reminding the reader that a widget is a picture, not a proof.
+// `text` may use `backticks` for code and *stars* for emphasis.
+export const illustration = (text = "Illustration — not part of the Lean proof.") =>
+  h("p", { class: "small muted illus", html: esc(text)
+    .replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*([^*]+)\*/g, "<i>$1</i>") });
 
 export const clampStep = (i, total) => Math.max(0, Math.min(total, i));
 

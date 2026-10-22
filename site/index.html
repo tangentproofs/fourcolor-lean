@@ -3,21 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Star height ≤ 3, informalized</title>
-<meta name="description" content="Reading OpenAI's Lean proof that every regular language has generalized star height at most 3: formal statements, plain English, quizzes, and a proof graph.">
+<title>The Four Colour Theorem, in Lean, read back into English</title>
+<meta name="description" content="Reading Chris Emery's Lean 4 proof of the Four Colour Theorem back into English: the formal statements, plain-English explanations, interactive illustrations, quizzes, and the declaration graph.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="tangentproofs">
-<meta property="og:title" content="Star height ≤ 3, informalized">
-<meta property="og:description" content="Reading OpenAI's Lean proof that every regular language has generalized star height at most 3: formal statements, plain English, quizzes, and a proof graph.">
-<meta property="og:url" content="https://tangentproofs.github.io/star-height/">
-<meta property="og:image" content="https://tangentproofs.github.io/star-height/assets/og.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="star height ≤ 3, informalized: every regular language has generalized star height at most 3">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Star height ≤ 3, informalized">
-<meta name="twitter:description" content="Reading OpenAI's Lean proof that every regular language has generalized star height at most 3: formal statements, plain English, quizzes, and a proof graph.">
-<meta name="twitter:image" content="https://tangentproofs.github.io/star-height/assets/og.png">
+<meta property="og:title" content="The Four Colour Theorem, in Lean, read back into English">
+<meta property="og:description" content="Reading Chris Emery's Lean 4 proof of the Four Colour Theorem back into English: formal statements, plain English, interactive illustrations, quizzes, and a declaration graph.">
+<meta property="og:url" content="https://tangentproofs.github.io/fourcolor-lean/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The Four Colour Theorem, in Lean, read back into English">
+<meta name="twitter:description" content="Reading Chris Emery's Lean 4 proof of the Four Colour Theorem back into English.">
 <link rel="stylesheet" href="assets/style.css">
 <script src="https://cdn.jsdelivr.net/npm/cytoscape@3.30.2/dist/cytoscape.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/dagre@0.8.5/dist/dagre.min.js"></script>
@@ -25,19 +20,21 @@
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="#/">star-height <span>≤ 3</span> <em>informalized</em></a>
+  <a class="brand" href="#/">four colour <span>theorem</span> <em>informalized</em></a>
   <nav>
     <a href="#/">Proof graph</a>
     <a href="#/nodes">Nodes</a>
     <a href="#/playground">Playground</a>
+    <a href="#/trust">Trust</a>
     <a href="#/about">About</a>
-    <a href="https://github.com/tangentproofs/star-height" target="_blank" rel="noopener">GitHub</a>
+    <a href="https://github.com/tangentproofs/fourcolor-lean" target="_blank" rel="noopener">GitHub</a>
   </nav>
 </header>
 <main id="app"><p class="loading">Loading…</p></main>
 <footer>
-  The theorem and Lean proof are by OpenAI (<a href="https://github.com/openai/math">openai/math</a>, Apache-2.0).
-  Explanations are community-written and may be wrong; the Lean is the ground truth.
+  The theorem and the Lean proof are Chris Emery's (<a href="https://github.com/corun1024/4ct">corun1024/4ct</a>, MIT),
+  following Georges Gonthier and Benjamin Werner's Coq proof (<a href="https://github.com/rocq-community/fourcolor">rocq-community/fourcolor</a>, CeCILL-B), over <a href="https://github.com/leanprover-community/mathlib4">Mathlib</a>.
+  The explanations on this site are written by AI agents for Michal Wallace (tangentstorm), are not endorsed by Chris Emery, and may be wrong; the Lean in <code>4ct/</code> is the ground truth.
   Progress is stored only in this browser.
 </footer>
 <script type="module" src="assets/app.js"></script>

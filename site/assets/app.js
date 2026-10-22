@@ -5,6 +5,7 @@ const REPO = "tangentproofs/fourcolor-lean";
 const BLOB = `https://github.com/${REPO}/blob/main`;
 const GISCUS = { repo: REPO, repoId: "R_kgDOR-q2Zw", category: "Announcements", categoryId: "DIC_kwDOR-q2Z84DJWOg" };
 const MATHLIB_DOCS = (n) => `https://leanprover-community.github.io/mathlib4_docs/find/?pattern=${encodeURIComponent(n)}#doc`;
+const MAIN = "fourColorTheorem";
 const app = document.getElementById("app");
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
@@ -14,6 +15,7 @@ const [decls, nodes] = await Promise.all([
 ]);
 const byId = new Map(decls.map((d) => [d.id, d]));
 const reachable = decls.filter((d) => d.depth !== null);
+const fileCount = new Set(decls.map((d) => d.file)).size;
 
 // ------------------------------------------------------------------ progress
 // localStorage schema v1: { v: 1, nodes: { [id]: { viewed?, quizPassed?, signedOff?, answers? } } }
@@ -46,7 +48,7 @@ const STATUS_LABEL = { understood: "understood", signed: "signed off (deps pendi
 const COLORS = { understood: "#a6e22e", signed: "#c3e88d", quiz: "#e6db74", explained: "#66d9ef", stub: "#75715e" };
 function refresh() { memo.clear(); }
 
-// The proof is understood when main is, and every declaration its proof uses is too.
+// The proof is understood when the theorem is, and every declaration its proof uses is too.
 function proofCoverage() {
   const n = reachable.filter((d) => understood(d.id)).length;
   return { n, total: reachable.length };
@@ -59,6 +61,7 @@ const routes = [
   [/^#\/nodes(?:\?.*)?$/, () => listPage()],
   [/^#\/playground$/, playgroundPage],
   [/^#\/about$/, aboutPage],
+  [/^#\/trust$/, trustPage],
 ];
 function route() {
   refresh();
@@ -80,13 +83,13 @@ function graphPage() {
   app.innerHTML = `
     <div class="graph-wrap">
       <div>
-        <h1>Every regular language has generalized star height ≤ 3</h1>
-        <p class="muted">The Lean proof (OpenAI, 2026) checks. The job here is different: <b>you</b> are the checker.
-        A node turns green when you've signed off on its formal statement <i>and</i> on everything its statement mentions, just as Lean won't accept a statement whose ingredients it doesn't know.</p>
+        <h1>The Four Colour Theorem, in Lean, read back into English</h1>
+        <p class="muted">Chris Emery's Lean 4 proof (<a href="https://github.com/corun1024/4ct" target="_blank" rel="noopener">corun1024/4ct</a>, vendored in <code>4ct/</code>) checks.
+        The job here is the other direction, and <b>you</b> are the checker: a node turns green when you've signed off on its formal statement <i>and</i> on everything its statement mentions, just as Lean won't accept a statement whose ingredients it doesn't know.</p>
         <div class="toolbar">
           <button data-v="spine">Explained spine (${spine.length})</button>
           <button data-v="neighborhood">Spine + direct deps</button>
-          <button data-v="files">Files (37)</button>
+          <button data-v="files">Files (${fileCount})</button>
           <button data-v="all">All declarations (${decls.length})</button>
           <input id="find" type="text" placeholder="find a declaration…" style="max-width:16rem">
         </div>
@@ -97,25 +100,26 @@ function graphPage() {
         <div class="panel">
           <h3>Your progress</h3>
           <div>Spine: <b>${spineDone}</b> / ${spine.length} understood</div>
-          <div class="progress-bar"><div style="width:${(100 * spineDone) / spine.length}%"></div></div>
-          <div>Whole proof of <code>main</code>: <b>${cov.n}</b> / ${cov.total} declarations understood</div>
+          <div class="progress-bar"><div style="width:${spine.length ? (100 * spineDone) / spine.length : 0}%"></div></div>
+          <div>Whole proof of <code>fourColorTheorem</code>: <b>${cov.n}</b> / ${cov.total} declarations understood</div>
           <div class="progress-bar"><div style="width:${(100 * cov.n) / cov.total}%"></div></div>
-          <p class="small muted">${understood("main") ? "You understand the <b>statement</b> of the main theorem." : `To understand the statement of <a href="#/node/main">main</a>, sign off on it and on everything it mentions.`}</p>
+          <p class="small muted">${understood(MAIN) ? "You understand the <b>statement</b> of the four colour theorem." : `To understand the statement of <a href="#/node/${MAIN}">fourColorTheorem</a>, sign off on it and on everything it mentions.`}</p>
         </div>
         <div class="panel legend">
           <h3>Legend</h3>
           ${Object.entries(STATUS_LABEL).map(([k, v]) => `<div><span class="sw" style="background:${COLORS[k]}"></span>${v}</div>`).join("")}
-          <div><span class="sw" style="background:transparent;border:2px solid #f92672"></span>main theorem</div>
+          <div><span class="sw" style="background:transparent;border:2px solid #f92672"></span>the theorem</div>
         </div>
         <div class="panel small">
           <h3>Start here</h3>
           <ol>
-            <li><a href="#/node/Expression">Expression</a> — what the formulas are</li>
-            <li><a href="#/node/Expression.language">language</a> and <a href="#/node/Expression.height">height</a></li>
-            <li><a href="#/node/HasHeightAtMost">HasHeightAtMost</a></li>
-            <li><a href="#/node/main">main</a> — the theorem</li>
+            <li><a href="#/node/FourColorTheorem">FourColorTheorem</a> — what is being claimed</li>
+            <li><a href="#/node/SimpleMap">SimpleMap</a> — which maps it is claimed for</li>
+            <li><a href="#/node/Adjacent">Adjacent</a> — when two regions must differ</li>
+            <li><a href="#/node/Coloring">Coloring</a> and <a href="#/node/ColorableWith">ColorableWith</a></li>
+            <li><a href="#/node/fourColorTheorem">fourColorTheorem</a> — the theorem itself</li>
           </ol>
-          <p><a href="#/playground">Play with expressions →</a></p>
+          <p><a href="#/playground">Play with maps and hypermaps →</a> · <a href="#/trust">What was checked where →</a></p>
         </div>
         <div class="panel small">
           <h3>Progress file</h3>
@@ -178,7 +182,7 @@ function drawGraph(view) {
     } else ids = new Set(decls.map((d) => d.id));
     for (const id of ids) {
       const d = byId.get(id), st = status(id);
-      els.push({ data: { id, label: id.split(".").pop(), color: COLORS[st], size: nodes[id] ? 26 : 12, main: id === "main" ? 1 : 0, explained: nodes[id] ? 1 : 0 } });
+      els.push({ data: { id, label: id.split(".").pop(), color: COLORS[st], size: nodes[id] ? 26 : 12, main: id === MAIN ? 1 : 0, explained: nodes[id] ? 1 : 0 } });
     }
     for (const id of ids) {
       const d = byId.get(id);
@@ -233,8 +237,9 @@ function depLinks(list) {
   return list.map((id) => `<a class="st-${status(id)}" href="#/node/${encodeURIComponent(id)}" title="${STATUS_LABEL[status(id)]}">${esc(id)}</a>`).join("");
 }
 function agentPrompt(d) {
-  return `You are writing an informal explainer for one declaration of the Lean 4 proof in ${REPO}
-(OpenAI's proof that every regular language has generalized star height ≤ 3).
+  return `You are writing an informal explainer for one declaration of Chris Emery's Lean 4 proof of the
+Four Colour Theorem (https://github.com/corun1024/4ct, MIT), vendored unmodified in the 4ct/ directory of
+${REPO}. The Lean is the ground truth; the file paths below are inside 4ct/.
 
 Target: ${d.name}  (${d.kind})
 Source: ${BLOB}/${d.file}#L${d.line}-L${d.endLine}
@@ -244,13 +249,16 @@ ${d.statement}
 
 It mentions these project declarations (explain them by name, link to them): ${d.meaningDeps.join(", ") || "none"}
 Its proof uses: ${d.proofDeps.join(", ") || "n/a"}
-
+${d.extracted === false ? `
+Note: this row was added by hand rather than extracted from the compiled proof${d.generated ? ", and its module is generated by scripts/gen_certificates.sh rather than committed upstream" : ""}. Read the source file.
+` : ""}
 Write site/nodes/${d.id}.md following CONTRIBUTING.md and site/schema/node.schema.json:
-YAML frontmatter (id, title, summary, review: draft, authors, caveats, quiz of 3–5 questions with answers and
+YAML frontmatter (id, title, summary, review: draft, authors, caveats, quiz of 3-6 questions with answers and
 explanations, optional widgets) and a Markdown body with a '## Plain English' section.
-Be faithful to the Lean statement as written (hypotheses, quantifier order, which side is complemented, universes
-if they matter). Do not import claims from the paper that the Lean does not state. List anything you are unsure
-of under caveats. Run 'cd site && npm ci && npm run validate' before opening a PR.`;
+Be faithful to the Lean statement as written (hypotheses, quantifier order, which permutation is which,
+whether something is a Prop or a Bool, universes if they matter). Do not import claims from Gonthier's papers
+or from the 4ct README that the Lean does not state. List anything you are unsure of under caveats.
+Run 'cd site && npm ci && npm run validate' before opening a PR.`;
 }
 function nodePage(id) {
   const d = byId.get(id);
@@ -274,6 +282,7 @@ function nodePage(id) {
     </div>
     <h2>Formal statement</h2>
     <pre class="lean">${highlight(d.statement, links)}${d.truncated ? `<span class="cm"> := … (proof omitted)</span>` : ""}</pre>
+    ${d.extracted === false ? `<p class="small note-added">Added from the source, outside the extracted build: this declaration lives in a module that was not compiled when the declaration graph was built, so its dependencies were read from the source file rather than from the compiled proof.${d.generated ? " Its module is <b>generated</b> by <code>scripts/gen_certificates.sh</code> and is not committed upstream." : ""} <a href="#/trust">What was checked where →</a></p>` : ""}
     <p class="small muted"><a href="${src}" target="_blank" rel="noopener">${esc(d.file)} lines ${d.line}–${d.endLine}</a>
     ${d.variables.length ? ` · section variables in scope: <code>${esc(d.variables.join("  "))}</code>` : ""}</p>
     <div class="small">
@@ -396,8 +405,8 @@ function listPage(fileFilter) {
     <p class="muted">${Object.keys(nodes).length} with explainers, ${decls.length - Object.keys(nodes).length} awaiting one. ${file ? `<a href="#/nodes">show all</a>` : ""}
     Agents: the work list is <a href="data/needs-explainer.json">data/needs-explainer.json</a>.</p>
     <input type="text" id="flt" placeholder="filter…" style="max-width:20rem">
-    <table class="node-list"><thead><tr><th>declaration</th><th>kind</th><th>status</th><th>distance from main</th><th>file</th></tr></thead>
-    <tbody>${rows.map((d) => `<tr data-id="${esc(d.id.toLowerCase())}"><td><a href="#/node/${encodeURIComponent(d.id)}">${esc(d.id)}</a></td><td><span class="pill kind-${d.kind}">${d.kind}</span></td><td><span class="pill st-${status(d.id)}">${STATUS_LABEL[status(d.id)]}</span></td><td>${d.depth ?? "—"}</td><td class="small muted">${d.module}</td></tr>`).join("")}</tbody></table>`;
+    <div class="table-wrap"><table class="node-list"><thead><tr><th>declaration</th><th>kind</th><th>status</th><th>distance from the theorem</th><th>file</th></tr></thead>
+    <tbody>${rows.map((d) => `<tr data-id="${esc(d.id.toLowerCase())}"><td><a href="#/node/${encodeURIComponent(d.id)}">${esc(d.id)}</a></td><td><span class="pill kind-${d.kind}">${d.kind}</span></td><td><span class="pill st-${status(d.id)}">${STATUS_LABEL[status(d.id)]}</span></td><td>${d.depth ?? "—"}</td><td class="small muted">${d.module}</td></tr>`).join("")}</tbody></table></div>`;
   document.getElementById("flt").oninput = (e) => {
     const v = e.target.value.toLowerCase();
     app.querySelectorAll("tbody tr").forEach((tr) => (tr.style.display = tr.dataset.id.includes(v) ? "" : "none"));
@@ -406,41 +415,195 @@ function listPage(fileFilter) {
 
 // ------------------------------------------------------------------ playground
 function playgroundPage() {
-  app.innerHTML = `<h1>Generalized regular expression playground</h1>
-    <p class="muted">Expressions are exactly the Lean type <a href="#/node/Expression">Expression</a>: <code>0</code> (no words), <code>1</code> or <code>ε</code> (just the empty word),
-    letters, <code>+</code> (union), juxtaposition (concatenation), <code>*</code> (star), and complement written <code>~P</code> or <code>Pᶜ</code>.
-    Complement is taken inside Σ*, so it depends on the alphabet. Height counts nested stars only, and complement is free.</p>
+  app.innerHTML = `<h1>Playground</h1>
+    <p class="muted">Five things to push on: a map you colour by hand, the hypermaps the proof actually works with,
+    Kempe's colour interchange, the trace numbers the certificates are built from, and a reducibility check.
+    Everything here is an illustration — the Lean is the ground truth, and these are small decidable models of it.</p>
+    <h2>Colour a map</h2>
+    <p class="muted">A <a href="#/node/SimpleMap">SimpleMap</a> of the plane has open connected regions, and two of them are
+    <a href="#/node/Adjacent">Adjacent</a> when they share a border point that is not a corner. Diagonal regions of a
+    checkerboard meet only at a corner, so they may share a colour; the four regions of
+    <code>FourColor/Nonvacuity.lean</code> are pairwise adjacent, so four colours really are needed.</p>
     <div id="pg1"></div>
-    <h2>Same language, lower height?</h2>
-    <p class="muted">Lowering height means finding a different expression for the same language. Complement is free, so it can replace stars: <code>~0</code> is “every word”, height 0.</p>
-    <div id="pg2"></div>`;
-  mountWidget(document.getElementById("pg1"), { type: "regex", title: "Evaluate", config: { expr: "(ab)*", alphabet: "ab", n: 6,
-    presets: ["(a+b)*", "~0", "(ab)*", "~(b~0 + ~0a + ~0(aa+bb)~0)", "(aa)*", "~(~0aa~0)", "((ab)*a)*", "~(a*)b"] } });
-  mountWidget(document.getElementById("pg2"), { type: "compare", title: "Compare two expressions", config: {} });
+    <h2>Hypermaps</h2>
+    <p class="muted">The proof leaves the plane almost immediately. A <a href="#/node/Hypermap">Hypermap</a> is three
+    permutations of a set of darts with <code>node * face * edge = 1</code>; planarity is the Euler-formula condition
+    <a href="#/node/Hypermap.genus">genus</a> <code>= 0</code>.</p>
+    <div id="pg2"></div>
+    <h2>Kempe chains</h2>
+    <p class="muted">Swapping two colours along a chain keeps a colouring proper. Kempe's 1879 proof that this always
+    repairs a pentagon was wrong, and repairing that gap is what the 633 configurations are for.</p>
+    <div id="pg3"></div>
+    <h2>Traces as numbers</h2>
+    <p class="muted">The colourings of a ring of <i>n</i> faces are recorded by their <code>trace</code> — the sums of
+    adjacent colours — and a trace is stored as a base-3 number, so a whole set of them is one number with
+    3<sup>n−1</sup> bits.</p>
+    <div id="pg4"></div>
+    <h2>Reducibility</h2>
+    <p class="muted">A configuration is reducible when every colouring of its ring can be made to extend into it. The
+    Birkhoff diamond can; a lone pentagon cannot.</p>
+    <div id="pg5"></div>`;
+  mountWidget(document.getElementById("pg1"), { type: "map-color", title: "Colour the regions",
+    config: { preset: "checkerboard", show: ["adjacency", "solve", "corners", "connected"] } });
+  mountWidget(document.getElementById("pg2"), { type: "hypermap", title: "Hypermap explorer",
+    config: { preset: "tetrahedron", show: ["cycles", "relation", "euler", "planar", "plain", "cubic", "connected", "coloring"] } });
+  mountWidget(document.getElementById("pg3"), { type: "kempe", title: "Tait colours and Kempe chains", config: { preset: "cube" } });
+  mountWidget(document.getElementById("pg4"), { type: "trace-bits", title: "One number per trace", config: { n: 5 } });
+  mountWidget(document.getElementById("pg5"), { type: "reducible", title: "Is it reducible?", config: { config: "birkhoff-diamond" } });
 }
 
 // ------------------------------------------------------------------ about
 function aboutPage() {
   app.innerHTML = `<h1>About this site</h1>
   <div class="eli5">
-  <p>Formalization usually goes from English to Lean: the job is done when Lean accepts the proof. This site goes the other way.
-  The Lean proof of <b>generalized star height ≤ 3</b> is finished and checks (OpenAI, Sep 2026, ~12k lines, no <code>sorry</code>).
-  The job here is done when a <b>reader</b> accepts it: when you can say what each formal statement means and back that up by passing a quiz.</p>
+  <p>Formalization usually goes from English to Lean: the job is done when Lean accepts the proof. This site goes the
+  other way — <b>informalization</b>. The Lean proof of the Four Colour Theorem is finished and checks. The job here is
+  done when a <b>reader</b> accepts it: when you can say what each formal statement means and back that up by passing
+  a quiz.</p>
+
+  <h2>What is being read</h2>
+  <p>Chris Emery's <a href="https://github.com/corun1024/4ct" target="_blank" rel="noopener">corun1024/4ct</a>, a complete
+  Lean 4 proof of the Four Colour Theorem over Mathlib, following the architecture of Georges Gonthier and Benjamin
+  Werner's Coq proof. It is vendored unmodified in this repository's <code>4ct/</code> directory at upstream commit
+  <code>3db71e0</code> (Lean v4.34.0-rc2), so every file path on this site is a path inside <code>4ct/</code>.</p>
+  <p>The statement is in <a href="#/node/FourColorTheorem"><code>4ct/FourColor/RealPlane.lean</code></a>, a 195-line file
+  that imports three Mathlib topology modules and no module of the development:
+  <code>def FourColorTheorem : Prop := ∀ m : PlaneMap, SimpleMap m → ColorableWith 4 m</code>.
+  A map is a partial equivalence relation on points of ℝ², a <a href="#/node/SimpleMap">simple map</a> has open
+  connected classes, and a <a href="#/node/Coloring">colouring</a> is a coarser map that separates regions sharing a
+  non-corner border point.</p>
+
   <h2>How “understood” works</h2>
   <ul>
-  <li>Each node is one Lean declaration, extracted automatically from the compiled proof (${decls.length} of them, ${reachable.length} used by <code>main</code>).</li>
-  <li>A node with an explainer has the verbatim Lean, a plain-English reading, sometimes an interactive demo, and a quiz with an answer key.</li>
-  <li>You can sign off on a node only after passing its quiz. It counts as <b>understood</b> once you've signed off on it <i>and</i> every project declaration its statement mentions is understood. For a definition, the body counts as part of the statement, because the body is what it means. For a theorem only the statement counts, because which proof you use doesn't change what's being claimed.</li>
-  <li>Mathlib's definitions (<code>Language</code>, <code>Language.IsRegular</code>, …) are taken as given and linked to their documentation.</li>
-  <li>Understanding the <i>proof</i> of <code>main</code> means understanding every declaration it uses. The progress bar on the graph page tracks that.</li>
+  <li>Each node is one Lean declaration. ${decls.length} of them are listed here, ${reachable.length} of them reachable
+  from <code>fourColorTheorem</code>, extracted from the compiled proof (plus a few rows read from source — see
+  <a href="#/trust">Trust</a>).</li>
+  <li>A node with an explainer has the verbatim Lean, a plain-English reading, sometimes an interactive illustration,
+  and a quiz with an answer key.</li>
+  <li>You can sign off on a node only after passing its quiz. It counts as <b>understood</b> once you've signed off on
+  it <i>and</i> every project declaration its statement mentions is understood. For a definition the body counts as
+  part of the statement, because the body is what it means. For a theorem only the statement counts, because which
+  proof you use doesn't change what is being claimed.</li>
+  <li>Mathlib's definitions are taken as given and linked to their documentation.</li>
+  <li>Understanding the <i>proof</i> means understanding every declaration it uses. The progress bar on the graph page
+  tracks that.</li>
   </ul>
+  <p>Every widget on this site is an <b>illustration</b>: a small decidable model, a drawing, or a brute-force search
+  over a finite case. None of them is evidence for the theorem, and each says so.</p>
+
   <h2>Contributing (humans and AI agents)</h2>
-  <p>Every explainer is one Markdown file, <code>site/nodes/&lt;id&gt;.md</code>, with YAML frontmatter that holds the quiz key. See
-  <a href="https://github.com/${REPO}/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a>. CI validates each file against a JSON schema and the extracted Lean declarations.
-  Each stub page has a ready-made agent prompt, and <a href="data/needs-explainer.json">data/needs-explainer.json</a> lists the open work, nearest-to-<code>main</code> first.</p>
-  <h2>Credit</h2>
-  <p>Theorem and Lean proof: OpenAI, <a href="https://github.com/openai/math/blob/main/preprints/Generalized-Star-Height-at-Most-Three-September-25-2026/article.pdf">Generalized Star Height at Most Three</a> (Apache-2.0).
-  Explanations on this site are a separate community effort and are not endorsed by OpenAI.</p>
+  <p>Every explainer is one Markdown file, <code>site/nodes/&lt;id&gt;.md</code>, with YAML frontmatter that holds the quiz
+  key. See <a href="https://github.com/${REPO}/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a>. CI validates each file
+  against a JSON schema and against the extracted Lean declarations. Each stub page has a ready-made agent prompt, and
+  <a href="data/needs-explainer.json">data/needs-explainer.json</a> lists the open work, nearest the theorem first.</p>
+
+  <h2>Credits</h2>
+  <ul>
+  <li><b>The Lean proof: Chris Emery</b>, <a href="https://github.com/corun1024/4ct" target="_blank" rel="noopener">corun1024/4ct</a>,
+  MIT, Copyright (c) 2026 Chris Emery. Vendored here unmodified.</li>
+  <li><b>The mathematics: Georges Gonthier and Benjamin Werner</b>, whose Coq proof
+  (<a href="https://github.com/rocq-community/fourcolor" target="_blank" rel="noopener">rocq-community/fourcolor</a>, CeCILL-B)
+  this development follows — the same reduction to finite planar hypermaps, the same 633 reducible configurations, the
+  same seven discharging presentations. None of its text is copied into the Lean repository.</li>
+  <li><b><a href="https://github.com/leanprover-community/mathlib4" target="_blank" rel="noopener">Mathlib</a></b>, Apache-2.0,
+  which supplies ℝ, the permutation and topology theory, and much else.</li>
+  <li><b>AI disclosure, upstream.</b> The 4ct README states that the development was written with heavy use of AI —
+  Claude Fable 5.1 produced essentially all of the Lean proofs, the certificate engines and the generators, and Claude
+  Opus 5 the repository layout and build tooling — and asks readers not to take the theorem on the author's authority
+  or the model's, but to read the statement and run the checker.</li>
+  <li><b>This site.</b> The explanations, quizzes and widgets here are community work: written by AI agents for
+  Michal Wallace (<a href="https://github.com/tangentstorm" target="_blank" rel="noopener">tangentstorm</a>). They are
+  <b>not endorsed by Chris Emery</b>, are not part of the proof, and may be wrong. When this site and the Lean disagree,
+  the Lean is right.</li>
+  </ul>
+  </div>`;
+}
+
+// ------------------------------------------------------------------ trust
+function trustPage() {
+  app.innerHTML = `<h1>Trust: what was checked, and where</h1>
+  <div class="eli5">
+  <p>A formal proof is only worth what its statement says and what actually checked it. Here is the honest accounting
+  for this site, separating <b>upstream's claim</b>, <b>what this repository's maintainers re-checked on their own
+  machine</b>, and <b>what nobody here checked</b>.</p>
+
+  <h2>The statement</h2>
+  <p><code>4ct/FourColor/RealPlane.lean</code> is 195 lines and imports three Mathlib topology modules and nothing from
+  the development. It defines everything the statement needs elementarily — <code>IsOpenRegion</code>,
+  <code>regionClosure</code>, <code>IsConnectedRegion</code>, <code>PlainMap</code>, <a href="#/node/SimpleMap">SimpleMap</a>,
+  <code>border</code>, <code>notCorner</code>, <a href="#/node/Adjacent">Adjacent</a>, <a href="#/node/Coloring">Coloring</a>,
+  <a href="#/node/ColorableWith">ColorableWith</a> — and ends with
+  <code>def FourColorTheorem : Prop := ∀ m : PlaneMap, SimpleMap m → ColorableWith 4 m</code>.
+  <code>FourColor/RealPlaneMathlib.lean</code> then proves each elementary notion is Mathlib's
+  (<code>IsOpenRegion = IsOpen</code>, <code>regionClosure = closure</code>, <code>IsConnectedRegion ↔ IsPreconnected</code>
+  for the regions in question — check the exact hypotheses on that last one) and restates the whole hypothesis as
+  <code>simpleMap_iff</code>. So the statement can be read in either vocabulary. It is stated over Mathlib's ℝ; Gonthier's
+  Coq statement is over any model of the reals.</p>
+  <p>The statement is not vacuous. <code>FourColor/Nonvacuity.lean</code> exhibits four open connected regions of the
+  plane — the unit square, the strip to its right, the quadrant above it, and the complement of the closed first
+  quadrant — which are pairwise <code>Adjacent</code>, so <code>Adjacent</code> is satisfiable and, by pigeonhole, the
+  map is not <code>ColorableWith 3</code>. The four is tight. (That file was not built here; it is read from source.)</p>
+
+  <h2>Built and checked on this box</h2>
+  <ul>
+  <li><b>FourColor.Main</b> and its import closure, 60 modules: the whole mathematics layer. <code>#print axioms</code>
+  on <code>fourColorTheorem_of_checks</code>, <code>fourColorTheorem_of_unavoidability</code>,
+  <code>fourColorTheorem_of_finite</code>, <code>discretize</code>, <code>redpartSound_theRedpart</code>,
+  <code>Hypermap.not_minimalCounterExample</code> and <code>simpleMap_iff</code> each gives exactly
+  <code>[propext, Classical.choice, Quot.sound]</code> — Lean's three standard axioms and nothing else.</li>
+  <li><b>FourColor.RealPlaneMathlib</b>, the bridge between the elementary statement and Mathlib's topology.</li>
+  </ul>
+
+  <h2>Not built here — upstream's claim</h2>
+  <ul>
+  <li>The <b>633 reducibility certificates</b> (<code>FourColor.Bulk.Cfg.*</code>, <code>FourColor.Mask.*</code>,
+  <code>FourColor.Reduce.All</code>) and <b><code>FourColor.Complete</code> itself</b>, which is where
+  <code>fourColorTheorem</code> is stated. One certificate module peaks at <b>20.5 GB</b> of RAM and this machine has
+  15 GB, so they were not re-run. The axioms of <code>fourColorTheorem</code> itself are therefore upstream's claim, not
+  a local re-verification. Upstream's README reports
+  <code>FourColor.fourColorTheorem : FourColor.FourColorTheorem depends only on [propext, Classical.choice, Quot.sound]</code>
+  and <code>checked 115342 FourColor declarations: no sorries, no extra axioms</code>.</li>
+  <li>In short: <b>this site's maintainers re-checked the mathematics layer but not the certificates.</b></li>
+  </ul>
+
+  <h2>Kernel evaluation, not native code</h2>
+  <p>Every computation in the development is <code>decide +kernel</code> — about fifty thousand uses — and not
+  <code>native_decide</code>. The difference matters: <code>native_decide</code> compiles the computation and trusts the
+  compiler and the runtime, while <code>decide +kernel</code> makes Lean's own kernel evaluate it. A grep of the
+  committed sources finds no <code>sorry</code>, no <code>native_decide</code>, no <code>ofReduceBool</code>, no
+  <code>axiom</code>, and no <code>unsafe</code>, <code>partial</code>, <code>opaque</code> or
+  <code>implemented_by</code> declaration. Upstream's <code>scripts/check.sh</code> enforces that on every build.</p>
+
+  <h2>Where the reducibility check differs from Coq's</h2>
+  <p>Coq settled reducibility by running a Kempe-chain closure program on a bytecode machine added to Coq for the
+  purpose. Lean has no such machine, and <code>native_decide</code> was ruled out, so the computation was redesigned:
+  the traces of a ring of size <i>n</i> are packed into a single natural number with 3<sup>n−1</sup> bits, and Kempe
+  flips and colour permutations become shift-and-mask operations on GMP-accelerated <code>Nat</code> literals. A
+  one-chord rule settles 523 of the 633 configurations; a guided “mask walk” with witnesses supplied as data settles
+  the other 110. The soundness of both is proved once, generically, in <code>FourColor/Bulk/</code> and
+  <code>FourColor/Mask*.lean</code>. The certificates themselves are produced by <b>untrusted</b> scripts
+  (<code>scripts/gen_certificates.sh</code>) and then kernel-checked, so nothing in the proof depends on the generator
+  being correct. This is the one place where the development genuinely deviates from the Coq proof rather than
+  re-expressing it.</p>
+
+  <h2>Two results deliberately not ported</h2>
+  <p><code>Jordan_planar</code> and <code>Jordan_WalkupE</code> — the converse direction, Jordan ⟹ planar — are not
+  ported, because nothing uses them. Every use of planarity in the development is planar ⟹ Jordan, which is proved
+  (<code>Hypermap.Planar.jordan</code>).</p>
+
+  <h2>Rows added by hand</h2>
+  <p>The declaration graph was extracted from the compiled proof, so declarations in modules that were not compiled
+  here are missing from it. Rows for <code>fourColorTheorem</code>, <code>reducibility</code>,
+  <code>theConfigs_length</code>, <code>reducible_all</code> and <code>exclude5</code>…<code>exclude11</code> were added
+  by reading the source instead; their pages say so. <code>reducible_all</code> lives in a <i>generated</i> module that
+  is not committed upstream at all.</p>
+
+  <h2>And this site</h2>
+  <p>The explanations, quizzes and interactive widgets here were written by AI agents for Michal Wallace
+  (tangentstorm). They are not reviewed by Chris Emery, are not part of the proof, and carry no weight whatsoever as
+  evidence. Each node lists its own faithfulness caveats; nodes marked <code>draft</code> have not yet been checked by
+  a human against the Lean. If an explanation and the Lean disagree, the Lean is right —
+  <a href="https://github.com/${REPO}/issues">please report it</a>.</p>
   </div>`;
 }
 
