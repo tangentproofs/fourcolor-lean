@@ -1,16 +1,18 @@
 // Discharging: Euler's formula as a charge count.
 //
 // 4ct/FourColor/Discharge.lean works on the *faces* of a planar plain cubic hypermap:
-// `Hypermap.dscore` gives the face of a dart the charge `60 - 10 * arity`, thirty-two
-// rules move one unit at a time, and `Hypermap.sum_dscore_transversal` proves the total is
+// `Hypermap.dscore` gives the face of a dart the charge `60 - 10 * arity` plus the net
+// transfer across its darts, thirty-two local patterns (`drule1`…`drule32`, listed with
+// multiplicity as the 38 entries of `baseDrules` and mirrored into the 71 of `theDrules`)
+// move one unit at a time, and `Hypermap.sum_dscore_transversal` proves the total is
 // `120` — "Euler's formula in disguise". `Hypermap.posz_dscore` then extracts a positively
 // charged face.
 //
 // This module works in the dual picture — the *vertices* of a triangulation of the sphere,
 // with charge `6 - degree` summing to `12`. That is the same statement scaled by ten:
 // for a triangulation E = 3V - 6, so Σ (6 - deg v) = 6V - 2E = 12. The transfer rule
-// offered here is a one-line textbook rule and is NOT `theDrules`; the real rules are
-// thirty-two local patterns, and `rule: "none"` shows the charges before any transfer.
+// offered here is a one-line textbook rule and is NOT `theDrules`; `rule: "none"` shows the
+// charges before any transfer.
 
 import { POLYHEDRA, graphOfFaces, stellate } from "./layout.js";
 

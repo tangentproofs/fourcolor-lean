@@ -248,7 +248,7 @@ function compactnessWidget(el, cfg = {}) {
       h("div", { html: lim.limit
         ? `<p><b>The limit.</b> Narrowing the levels one region at a time leaves ${lim.levels.length} level(s) (n = ${lim.levels.map((l) => l.n).join(", ")}) on which every region keeps the same colour: ${regions.map((r) => `${r}↦${lim.limit[r]}`).join(", ")}. That colouring is a colouring of the whole map: ${yes(CP.limitValid(g, lim.limit))}</p>
            <p class="small muted">The Lean does not narrow finitely many times: it takes an ultrafilter refining <code>Filter.atTop</code>, which fixes a limit colour for every grid point at once, and every pairwise constraint then holds in the limit (<code>compactness_extension</code>).</p>`
-        : `<p class="err">No level has a four-colouring here, so there is no limit to take. (That is the point of the <code>islands</code> map: one of its regions is in two pieces, so it is not a <code>SimpleMap</code> and the theorem does not apply to it.)</p>` }),
+        : `<p class="err">No level that meets every region has a four-colouring, so there is no limit to take. (That is the point of the <code>islands</code> map: one of its regions is in two pieces, so it is not a <code>SimpleMap</code> and the theorem does not apply to it.)</p>` }),
       illustration("Illustration. The map here is finite, so the limit is reached by pigeonhole; the argument matters because the real map need not be."));
   }
   run();

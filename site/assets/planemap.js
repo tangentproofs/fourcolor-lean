@@ -1,9 +1,12 @@
 // Plane maps: the statement-level notions of 4ct/FourColor/RealPlane.lean, in two small
 // decidable models.
 //
-//  * `grid*`   — a map whose regions are sets of unit cells of a square grid. Adjacency is
-//                a shared *edge* (a border point that is not a corner), so two regions that
-//                meet only at a lattice point are NOT `Adjacent`.
+//  * `grid*`   — a map whose regions are sets of unit cells of a square grid. Two regions are
+//                `Adjacent` when some point of their common border lies in the closure of at
+//                most two regions (`notCorner`). A shared *edge* always supplies one; a bare
+//                lattice point supplies one only when no third region closes on it. So the
+//                diagonal pairs of a checkerboard, where four regions meet at one point, are
+//                NOT `Adjacent`.
 //  * `cells*`  — regions that are unions of cells of the arrangement of finitely many
 //                vertical and horizontal lines. On such regions `IsOpenRegion`,
 //                `regionClosure` and `IsConnectedRegion` are exactly computable, which is
@@ -43,9 +46,9 @@ export function regionConnected(g, id) {
   return seen.size === cs.length;
 }
 
-/** The number of unit border segments shared by two regions. Positive means they share a
- *  border point that is not a corner, which is `Adjacent` (RealPlane.lean's `Adjacent`
- *  asks for a point of `notCorner ∩ border`). */
+/** The number of unit border segments shared by two regions. The interior of such a segment
+ *  lies in the closure of exactly these two regions, so it is a point of
+ *  `notCorner ∩ border` and the two regions are `Adjacent`. */
 export function sharedEdges(g, a, b) {
   let n = 0;
   for (let r = 0; r < g.h; r++) for (let c = 0; c < g.w; c++) {
@@ -57,10 +60,23 @@ export function sharedEdges(g, a, b) {
   }
   return n;
 }
-export const adjacent = (g, a, b) => a !== b && sharedEdges(g, a, b) > 0;
+/** Do the two regions share a lattice point that lies in the closure of at most two regions?
+ *  `notCorner m` is exactly "at most two regions close on this point" (RealPlane.lean), so
+ *  such a point makes the regions `Adjacent` even when they share no border segment: two
+ *  cells meeting corner to corner with nothing else around them *are* adjacent. */
+export function touchAtNotCorner(g, a, b) {
+  for (let r = 0; r <= g.h; r++) for (let c = 0; c <= g.w; c++) {
+    const q = new Set([at(g, c - 1, r - 1), at(g, c, r - 1), at(g, c - 1, r), at(g, c, r)].filter((x) => x != null));
+    if (q.size <= 2 && q.has(a) && q.has(b)) return true;
+  }
+  return false;
+}
+/** `Adjacent m z₁ z₂`: distinct regions with a border point in `notCorner`. */
+export const adjacent = (g, a, b) => a !== b && (sharedEdges(g, a, b) > 0 || touchAtNotCorner(g, a, b));
 
-/** Pairs of distinct regions that touch at a lattice point but share no edge: the
- *  Lean's `Adjacent` deliberately does not hold for these. */
+/** Pairs of distinct regions that touch at a lattice point and are still not `Adjacent`:
+ *  every point they share has a third region closing on it, so none of them is in
+ *  `notCorner`. */
 export function cornerOnlyPairs(g) {
   const out = new Set();
   for (let r = 1; r < g.h; r++) for (let c = 1; c < g.w; c++) {
@@ -121,9 +137,10 @@ const grid = (rows) => ({ w: rows[0].trim().split(/\s+/).length, h: rows.length,
   cells: rows.flatMap((r) => r.trim().split(/\s+/).map((t) => (t === "." ? null : t))) });
 
 export const GRID_PRESETS = {
-  // Four square regions meeting at one point: the diagonal pairs share only that corner.
+  // Four square regions meeting at one point: the diagonal pairs share only that corner,
+  // and all four regions close in on it, so it is not in `notCorner`.
   checkerboard: { grid: grid(["A A B B", "A A B B", "C C D D", "C C D D"]),
-    note: "A and D meet only at the centre point, so they are not Adjacent; two colours are enough." },
+    note: "A and D meet only at the centre point, and all four regions close in on it, so it is not in notCorner and they are not Adjacent; two colours are enough." },
   // The four regions of FourColor/Nonvacuity.lean: the unit square, the strip to its right,
   // the quadrant above, and the complement of the closed first quadrant.
   nonvacuity: { grid: grid(["D C C C", "D C C C", "D A B B", "D D D D"]),
@@ -134,7 +151,9 @@ export const GRID_PRESETS = {
   // Six regions around a hole: regions across the hole are not adjacent.
   ring: { grid: grid(["A A B B", "F . . C", "F . . C", "E E D D"]),
     note: "the centre is not covered by the map; A and D are not adjacent, so two colours are enough." },
-  // One region in two pieces breaks four-colourability: this map is a K5 and needs five.
+  // One region in two pieces: this particular map is a K5, so it needs five colours. Allowing
+  // every country two pieces is Heawood's empire problem, where twelve colours are necessary
+  // and sufficient; `SimpleMap` allows none of it.
   islands: { grid: grid([
     "B B B B B B B",
     "B B B B B B B",
@@ -142,7 +161,7 @@ export const GRID_PRESETS = {
     "C C A A A D D",
     "C C C D D D D",
     "C C E D D D D"]),
-    note: "E is in two pieces, so it is not a connected region; the five regions are then pairwise adjacent and need five colours. SimpleMap excludes this by requiring IsConnectedRegion." },
+    note: "E is in two pieces, so it is not a connected region; these five regions are then pairwise adjacent and need five colours. (With two pieces allowed per country in general, twelve colours are needed in the worst case and twelve always suffice — Heawood's empire problem. SimpleMap rules all of it out by requiring IsConnectedRegion.)" },
   blank: { grid: { w: 8, h: 6, cells: new Array(48).fill(null) },
     note: "click a cell to paint a region" },
 };

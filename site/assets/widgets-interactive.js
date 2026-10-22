@@ -87,12 +87,12 @@ function mapColorWidget(el, cfg = {}) {
     if (show.includes("solve")) controls.push(btn(`colour it with ${k}`, () => { const s = PM.colorSearch(g, k); if (s) col = s; else alert(`No ${k}-colouring exists for this map.`); run(); }, { class: "primary" }));
     controls.push(btn("clear colours", () => { col = {}; run(); }));
     box.append(row(...controls),
-      h("p", { class: "small muted", html: mode === "edit" ? "Click a cell to paint it with the brush region (<code>.</code> erases)." : "Click a region to cycle its colour. Two regions are <code>Adjacent</code> when they share a stretch of border, not just a corner." }),
+      h("p", { class: "small muted", html: mode === "edit" ? "Click a cell to paint it with the brush region (<code>.</code> erases)." : "Click a region to cycle its colour. Two regions are <code>Adjacent</code> when some point of their common border lies in the closure of at most two regions: a shared stretch of border always gives one, a point where three or more regions meet never does." }),
       draw());
     const facts = [];
     if (show.includes("adjacency")) {
       facts.push(`<p><b>Adjacent pairs</b> (${pairs.length}): ${pairs.map(([a, b]) => `<code>${a}${b}</code>`).join(" ") || "none"}</p>`);
-      if (cornerOnly.length) facts.push(`<p><b>Touch only at a corner</b>, so <i>not</i> <code>Adjacent</code>: ${cornerOnly.map(([a, b]) => `<code>${a}${b}</code>`).join(" ")} <span class="small muted">— <code>Adjacent</code> asks for a border point in <code>notCorner</code>, and a single point where three or more regions meet is not one.</span></p>`);
+      if (cornerOnly.length) facts.push(`<p><b>Touch only where three or more regions meet</b>, so <i>not</i> <code>Adjacent</code>: ${cornerOnly.map(([a, b]) => `<code>${a}${b}</code>`).join(" ")} <span class="small muted">— <code>Adjacent</code> asks for a border point in <code>notCorner</code>, and a point in the closure of three or more regions is not one.</span></p>`);
     }
     if (show.includes("connected")) {
       const disc = regions.filter((r) => !PM.regionConnected(g, r));
@@ -192,7 +192,7 @@ function hypermapWidget(el, cfg = {}) {
     if (show.includes("cubic")) facts.push(`<p><code>Cubic</code> (three darts per node): ${yes(d.cubic)}${d.plain && d.cubic && d.connected ? ` — and then <code>cubic_Euler</code> says planar ↔ 6·${d.faces} = ${d.darts} + 12, i.e. ${6 * d.faces} = ${d.darts + 12}: ${yes(6 * d.faces === d.darts + 12)}` : ""}</p>`);
     if (show.includes("coloring")) {
       const cs = HM.coloringsOfFaces(H, 4, 2000);
-      facts.push(`<p><code>FourColorable</code>: ${yes(cs.length > 0)} — ${cs.length >= 2000 ? "at least 2000" : cs.length} map colouring(s) with four colours, ${d.chromatic ? `and ${d.chromatic} colour(s) are enough` : "and none with fewer than five"}.
+      facts.push(`<p><code>FourColorable</code>: ${yes(cs.length > 0)} — ${cs.length >= 2000 ? "at least 2000" : cs.length} map colouring(s) with four colours, ${d.chromatic ? `and ${d.chromatic} colour(s) are enough` : d.bridgeless ? "and none with five either" : "and no number of colours would help: some face meets its own E-link, i.e. the map has a bridge"}.
         <span class="small muted">A <code>Coloring</code> is one colour per face that differs across every E-link; a map with a bridge has none (<code>FourColorable.bridgeless</code>).</span></p>`);
       if (cs.length) {
         const fc = cs[0];
@@ -366,8 +366,9 @@ function reducibleWidget(el, cfg = {}) {
       h("div", { html: `
         <p><b>${res.nTraces}</b> ring traces in all${res.nTraces === T.ringTraceCount(C.ring) ? ` (= (3<sup>${C.ring}</sup> + 3·(−1)<sup>${C.ring}</sup>)/4, every list of ${C.ring} nonzero colours summing to c0)` : ""};
         <b>${res.nGood}</b> extend to the configuration directly.</p>
-        <p>The Kempe closure loop starts from the ${3 ** C.ring - res.nGood} zero-free colour lists of length ${C.ring} that are <i>not</i> good ones, and throws out
-        <b>${3 ** C.ring - res.nGood - res.treeSize}</b> of them over ${res.rounds} round(s) — each time a list has no chromogram all of whose matches are still in the set.
+        <p>The Kempe closure loop starts from all 3<sup>${C.ring}</sup> = ${3 ** C.ring} zero-free colour lists of length ${C.ring},
+        sets the ${res.nGood} good traces aside, and works on the <b>${3 ** C.ring - res.nGood}</b> colour lists that are left${3 ** C.ring - res.nGood === 633 ? ' <span class="small muted">(633 of them here — an arithmetical coincidence: these are colour lists of one ring, nothing to do with the 633 configurations of the database)</span>' : ""}.
+        It throws out <b>${3 ** C.ring - res.nGood - res.treeSize}</b> of those over ${res.rounds} round(s) — each time a list has no chromogram all of whose matches are still in the set.
         What is left is the largest <code>KempeClosed</code> set disjoint from the good traces: <b>${res.treeSize}</b> list(s). Everything outside it is in the <code>KempeCoclosure</code> of the good traces.</p>
         <p><b>D-reducible</b> (every ring trace in that co-closure): ${yes(res.reducible)}${res.reducible ? "" : ` — ${res.stuck.length} trace(s) are stuck.`}</p>`}));
     if (item) {
@@ -377,7 +378,7 @@ function reducibleWidget(el, cfg = {}) {
         <p>Trace ${i + 1} / ${items.length}: <code>${item.trace.map((c) => T.NAMES[c]).join(" ")}</code>
           — extends directly: ${yes(item.extendable)}; ${item.colorings.length} ring colouring(s) have it.</p>
         <p class="small muted">Its chromograms (${grams.length}): ${grams.slice(0, 8).map((w) => `<code>${w.map((s) => RD.GRAM_GLYPH[s]).join("")}</code>`).join(" ")}${grams.length > 8 ? " …" : ""}
-          <br>A chromogram is the pattern of non-crossing Kempe chords around the ring. <code>(</code> opens a chord; <code>)</code> closes one whose two ends have the same colour and <code>]</code> closes one whose ends differ; <code>·</code> is a ring edge wearing the inversion colour, linked to nothing. <code>matchg</code> says which traces fit a pattern, and a Kempe-closed set must answer <i>every</i> chromogram of each of its traces.</p>` }));
+          <br>A chromogram is the pattern of non-crossing Kempe chords around the ring. <code>(</code> opens a chord; <code>)</code> closes one whose two ends have the same colour and <code>]</code> closes one whose ends differ; <code>·</code> is a ring edge whose trace colour is <code>c1</code>, which opens and closes nothing (<code>matchStep</code> accepts <code>c1</code> only against <code>skip</code>). <code>matchg</code> says which traces fit a pattern, and a Kempe-closed set must answer <i>every</i> chromogram of each of its traces.</p>` }));
       const st = stepper(items.length - 1, (k2) => { i = k2; run(); }, i);
       box.querySelector(".row.steps").replaceWith(st.bar);
     }
@@ -439,7 +440,7 @@ function dischargeWidget(el, cfg = {}) {
         ${rule === "simple" ? `<p>The illustrative rule moved charge along ${res.moves.length} edge(s); ${res.positive.length} vertex/vertices are still positive: ${res.positive.slice(0, 12).map((v) => `${v}(deg ${Tri.degree[v]}, ${res.fifths[v]}/5)`).join(", ")}${res.positive.length > 12 ? " …" : ""}. Charge is conserved, so the total is still ${res.fifths.reduce((a, b) => a + b, 0) / 5}.</p>`
           : `<p>${Tri.charge.filter((c) => c > 0).length} vertex/vertices carry positive charge before any transfer.</p>`}`}),
       h("p", { class: "small muted" }, (DC.PRESETS[name] || {}).note || ""),
-      illustration("Illustration. The Lean charges the *faces* of a planar plain cubic hypermap with 60 − 10·arity and proves the total is 120 (`Hypermap.sum_dscore_transversal`) — the same count scaled by ten, in the dual picture. Its rules are the thirty-two local patterns of `theDrules`, not the one-line rule here."));
+      illustration("Illustration. The Lean charges the *faces* of a planar plain cubic hypermap with 60 − 10·arity and proves the total is 120 (`Hypermap.sum_dscore_transversal`) — the same count scaled by ten, in the dual picture. Its rules are thirty-two local patterns (`drule1`…`drule32`; 38 entries with multiplicity in `baseDrules`, 71 once mirrored in `theDrules`), not the one-line rule here."));
   }
   run();
 }

@@ -84,7 +84,7 @@ function graphPage() {
     <div class="graph-wrap">
       <div>
         <h1>The Four Colour Theorem, in Lean, read back into English</h1>
-        <p class="muted">Chris Emery's Lean 4 proof (<a href="https://github.com/corun1024/4ct" target="_blank" rel="noopener">corun1024/4ct</a>, vendored in <code>4ct/</code>) checks.
+        <p class="muted">Chris Emery's Lean 4 proof (<a href="https://github.com/corun1024/4ct" target="_blank" rel="noopener">corun1024/4ct</a>, vendored in <code>4ct/</code>) checks — on upstream's build; <a href="#/trust">what was re-checked here</a> is less than that.
         The job here is the other direction, and <b>you</b> are the checker: a node turns green when you've signed off on its formal statement <i>and</i> on everything its statement mentions, just as Lean won't accept a statement whose ingredients it doesn't know.</p>
         <div class="toolbar">
           <button data-v="spine">Explained spine (${spine.length})</button>
@@ -469,9 +469,10 @@ function aboutPage() {
   <p>The statement is in <a href="#/node/FourColorTheorem"><code>4ct/FourColor/RealPlane.lean</code></a>, a 195-line file
   that imports three Mathlib topology modules and no module of the development:
   <code>def FourColorTheorem : Prop := ∀ m : PlaneMap, SimpleMap m → ColorableWith 4 m</code>.
-  A map is a partial equivalence relation on points of ℝ², a <a href="#/node/SimpleMap">simple map</a> has open
-  connected classes, and a <a href="#/node/Coloring">colouring</a> is a coarser map that separates regions sharing a
-  non-corner border point.</p>
+  A <a href="#/node/PlaneMap">map</a> assigns a region to each point; a <a href="#/node/PlainMap">plain</a> map is a
+  partial equivalence relation, whose classes are its regions; a <a href="#/node/SimpleMap">simple map</a> is a plain map
+  whose classes are open and connected; and a <a href="#/node/Coloring">colouring</a> is a coarser map that separates
+  regions sharing a non-corner border point.</p>
 
   <h2>How “understood” works</h2>
   <ul>
@@ -488,8 +489,10 @@ function aboutPage() {
   <li>Understanding the <i>proof</i> means understanding every declaration it uses. The progress bar on the graph page
   tracks that.</li>
   </ul>
-  <p>Every widget on this site is an <b>illustration</b>: a small decidable model, a drawing, or a brute-force search
-  over a finite case. None of them is evidence for the theorem, and each says so.</p>
+  <p>Every demonstration widget on this site is an <b>illustration</b>: a small decidable model, a drawing, or a
+  brute-force search over a finite case. None of them is evidence for the theorem, and each prints a line saying so.
+  (The <code>outline</code> and <code>walkthrough</code> widgets are not demonstrations at all — they are linked
+  summaries of the proof's own steps.)</p>
 
   <h2>Contributing (humans and AI agents)</h2>
   <p>Every explainer is one Markdown file, <code>site/nodes/&lt;id&gt;.md</code>, with YAML frontmatter that holds the quiz
@@ -504,7 +507,10 @@ function aboutPage() {
   <li><b>The mathematics: Georges Gonthier and Benjamin Werner</b>, whose Coq proof
   (<a href="https://github.com/rocq-community/fourcolor" target="_blank" rel="noopener">rocq-community/fourcolor</a>, CeCILL-B)
   this development follows — the same reduction to finite planar hypermaps, the same 633 reducible configurations, the
-  same seven discharging presentations. None of its text is copied into the Lean repository.</li>
+  same seven discharging presentations. No Coq source text is copied into the Lean repository, but three kinds of
+  <i>data</i> are mechanical translations of it and say so in their headers: <code>FourColor/Configurations.lean</code>
+  (from <code>configurations.v</code>), the <code>FourColor/Present*.lean</code> scripts (from <code>present*.v</code>),
+  and the quiz data computed from the configurations.</li>
   <li><b><a href="https://github.com/leanprover-community/mathlib4" target="_blank" rel="noopener">Mathlib</a></b>, Apache-2.0,
   which supplies ℝ, the permutation and topology theory, and much else.</li>
   <li><b>AI disclosure, upstream.</b> The 4ct README states that the development was written with heavy use of AI —
@@ -533,12 +539,14 @@ function trustPage() {
   <code>regionClosure</code>, <code>IsConnectedRegion</code>, <code>PlainMap</code>, <a href="#/node/SimpleMap">SimpleMap</a>,
   <code>border</code>, <code>notCorner</code>, <a href="#/node/Adjacent">Adjacent</a>, <a href="#/node/Coloring">Coloring</a>,
   <a href="#/node/ColorableWith">ColorableWith</a> — and ends with
-  <code>def FourColorTheorem : Prop := ∀ m : PlaneMap, SimpleMap m → ColorableWith 4 m</code>.
-  <code>FourColor/RealPlaneMathlib.lean</code> then proves each elementary notion is Mathlib's
-  (<code>IsOpenRegion = IsOpen</code>, <code>regionClosure = closure</code>, <code>IsConnectedRegion ↔ IsPreconnected</code>
-  for the regions in question — check the exact hypotheses on that last one) and restates the whole hypothesis as
-  <code>simpleMap_iff</code>. So the statement can be read in either vocabulary. It is stated over Mathlib's ℝ; Gonthier's
-  Coq statement is over any model of the reals.</p>
+  <code>def FourColorTheorem : Prop := ∀ m : PlaneMap, SimpleMap m → ColorableWith 4 m</code> (followed only by
+  <code>FourColorTheoremFinite</code>, the finite version the compactness step uses). Two of the elementary notions are
+  proved to be Mathlib's in that same file — <code>isOpenRegion_iff</code> (<code>IsOpenRegion = IsOpen</code>) and
+  <code>regionClosure_eq</code> (<code>regionClosure = closure</code>), both unconditional. The 61-line
+  <code>FourColor/RealPlaneMathlib.lean</code> adds the third, <code>isConnectedRegion_iff_isPreconnected</code>, which
+  takes <code>IsOpenRegion r</code> as a hypothesis, and restates the whole hypothesis as <code>simpleMap_iff</code>. So
+  the statement can be read in either vocabulary. It is stated over Mathlib's ℝ; Gonthier's Coq statement is over any
+  model of the reals.</p>
   <p>The statement is not vacuous. <code>FourColor/Nonvacuity.lean</code> exhibits four open connected regions of the
   plane — the unit square, the strip to its right, the quadrant above it, and the complement of the closed first
   quadrant — which are pairwise <code>Adjacent</code>, so <code>Adjacent</code> is satisfiable and, by pigeonhole, the
@@ -557,13 +565,16 @@ function trustPage() {
   <h2>Not built here — upstream's claim</h2>
   <ul>
   <li>The <b>633 reducibility certificates</b> (<code>FourColor.Bulk.Cfg.*</code>, <code>FourColor.Mask.*</code>,
-  <code>FourColor.Reduce.All</code>) and <b><code>FourColor.Complete</code> itself</b>, which is where
+  <code>FourColor.Reduce.All</code>), the <b>seven unavoidability presentations</b> (the 405 generated
+  <code>FourColor.Present*</code> modules, with <code>Present5</code>…<code>Present11</code> on top of them — none of
+  them is in <code>FourColor.Main</code>'s import closure), and <b><code>FourColor.Complete</code> itself</b>, which is where
   <code>fourColorTheorem</code> is stated. One certificate module peaks at <b>20.5 GB</b> of RAM and this machine has
   15 GB, so they were not re-run. The axioms of <code>fourColorTheorem</code> itself are therefore upstream's claim, not
   a local re-verification. Upstream's README reports
   <code>FourColor.fourColorTheorem : FourColor.FourColorTheorem depends only on [propext, Classical.choice, Quot.sound]</code>
   and <code>checked 115342 FourColor declarations: no sorries, no extra axioms</code>.</li>
-  <li>In short: <b>this site's maintainers re-checked the mathematics layer but not the certificates.</b></li>
+  <li>In short: <b>this site's maintainers re-checked the mathematics layer, but neither of the two computations the
+  proof rests on.</b></li>
   </ul>
 
   <h2>Kernel evaluation, not native code</h2>

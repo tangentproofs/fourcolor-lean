@@ -204,8 +204,8 @@ export function dReducible(C) {
 }
 
 export const PRESETS = {
-  // Four degree-5 vertices in a diamond inside a ring of six: Birkhoff's 1913
-  // configuration, the first one ever shown reducible.
+  // Four degree-5 vertices in a diamond inside a ring of six: Birkhoff's 1913 configuration,
+  // the first reducible configuration found beyond the ring sizes Kempe had settled.
   "birkhoff-diamond": configuration({
     ring: 6, names: ["A", "B", "C", "D"],
     innerEdges: [[0, 1], [0, 2], [1, 2], [1, 3], [2, 3]],
@@ -215,7 +215,7 @@ export const PRESETS = {
   // neighbours is reducible", which is as far as Kempe's argument does work.
   "triangle-ring": configuration({
     ring: 4, names: ["A"], innerEdges: [], ringEdges: [[0, 1, 2, 3]],
-    note: "one country inside a ring of four. A ring colouring that uses all four colours leaves the inside nothing, but a single Kempe flip always repairs it: the smallest reducible configuration." }),
+    note: "one country inside a ring of four. A ring colouring that uses all four colours leaves the inside nothing, but a single Kempe flip always repairs it — this is as far as Kempe's 1879 argument does work (rings of three or fewer are easier still)." }),
   // The lone pentagon: unavoidable, but not reducible. This is where Kempe's 1879 proof
   // broke down.
   "nonreducible-toy": configuration({

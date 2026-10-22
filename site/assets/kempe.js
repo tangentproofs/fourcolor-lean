@@ -126,7 +126,7 @@ export const swapFaceChain = (fc, chain, a, b) =>
 export const COLOR_PAIRS = [[1, 2], [1, 3], [2, 3], [0, 1], [0, 2], [0, 3]];
 
 export const PRESETS = {
-  tetrahedron: { faces: POLYHEDRA.tetrahedron, note: "four faces, pairwise adjacent: the only 4-colouring uses all four colours" },
+  tetrahedron: { faces: POLYHEDRA.tetrahedron, note: "four faces, pairwise adjacent: every 4-colouring uses all four colours (there are 24, one per permutation)" },
   cube: { faces: POLYHEDRA.cube, note: "six faces; three colours already suffice" },
   prism5: { faces: POLYHEDRA.prism5, note: "two pentagons and five squares: the odd ring forces a fourth colour" },
   dodecahedron: { faces: POLYHEDRA.dodecahedron, note: "twelve pentagons; thirty edges to colour" },

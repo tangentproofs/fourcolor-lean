@@ -243,7 +243,7 @@ t("a shared corner is not Adjacent: the checkerboard needs only two colours", ()
   eq(PM.regionsOf(g), ["A", "B", "C", "D"]);
   assert.ok(PM.adjacent(g, "A", "B"));
   assert.ok(PM.adjacent(g, "A", "C"));
-  assert.ok(!PM.adjacent(g, "A", "D"), "the diagonal pair meets only at the centre point");
+  assert.ok(!PM.adjacent(g, "A", "D"), "the diagonal pair meets only at the centre point, where all four regions close in");
   assert.ok(!PM.adjacent(g, "B", "C"));
   eq(PM.cornerOnlyPairs(g).map((p) => p.join("")).sort(), ["AD", "BC"]);
   assert.equal(PM.chromatic(g), 2);
@@ -251,6 +251,26 @@ t("a shared corner is not Adjacent: the checkerboard needs only two colours", ()
   const cs = PM.corners(g);
   assert.equal(cs.length, 1);
   eq(cs[0].regions, ["A", "B", "C", "D"]);
+});
+
+// `notCorner m = {z | AtMostRegions 2 (cornerMap m z)}` (RealPlane.lean:159) counts *regions*,
+// not geometric corners: a lattice point where only two regions close in IS in `notCorner`, so
+// two cells meeting corner to corner with nothing else around them are `Adjacent`.
+t("Adjacent is about notCorner, not about sharing a segment", () => {
+  // two single cells meeting only at one lattice point, nothing else covered
+  const diag = { w: 2, h: 2, cells: ["A", null, null, "B"] };
+  assert.equal(PM.sharedEdges(diag, "A", "B"), 0, "they share no border segment");
+  assert.ok(PM.touchAtNotCorner(diag, "A", "B"), "the shared point is in the closure of just two regions");
+  assert.ok(PM.adjacent(diag, "A", "B"), "so the Lean's Adjacent holds");
+  eq(PM.corners(diag), [], "no point lies in three or more closures");
+  eq(PM.cornerOnlyPairs(diag), [], "and no pair is corner-only");
+  assert.equal(PM.chromatic(diag), 2);
+  // add a third region at that same point and it stops being a notCorner point
+  const three = { w: 2, h: 2, cells: ["A", "C", null, "B"] };
+  assert.ok(!PM.touchAtNotCorner(three, "A", "B"), "three regions close on the only point A and B share");
+  assert.ok(!PM.adjacent(three, "A", "B"));
+  assert.ok(PM.adjacent(three, "A", "C"), "A and C still share a segment");
+  eq(PM.cornerOnlyPairs(three).map((q) => q.join("")), ["AB"]);
 });
 
 t("the Nonvacuity map: four pairwise adjacent regions, so three colours fail", () => {

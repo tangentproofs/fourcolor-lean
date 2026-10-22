@@ -98,13 +98,15 @@ Every `explain` should point at the Lean that makes the answer right.
 ## Widgets
 
 Widgets are how a reader gets hands-on with a definition. They all run in the browser with no
-external dependencies, and **every one of them is an illustration**: each prints a line saying
-so. A widget is never evidence for the theorem. Where a demo can only check finitely much — one
-grid map, rings up to size 7, a brute-force search — say so under `caveats`.
+external dependencies, and **every demonstration is an illustration**: each prints a line saying
+so. (`outline` and `walkthrough` are the exceptions: they demonstrate nothing, they just lay out
+the proof's own steps with links.) A widget is never evidence for the theorem. Where a demo can
+only check finitely much — one grid map, rings up to size 7, a brute-force search — say so under
+`caveats`.
 
 | type | what it shows | config keys |
 |---|---|---|
-| `map-color` | a grid map you colour by hand or by search: which regions are `Adjacent`, which only touch at a corner, which are disconnected, and how many colours it needs | `preset`, `colors` (default 4), `editable` (default true), `show`: any of `adjacency`, `solve`, `corners`, `connected` |
+| `map-color` | a grid map you colour by hand or by search: which regions are `Adjacent`, which only touch where three or more regions meet (and so are not), which are disconnected, and how many colours it needs | `preset`, `colors` (default 4), `editable` (default true), `show`: any of `adjacency`, `solve`, `corners`, `connected` |
 | `region-lab` | `IsOpenRegion`, `regionClosure`, `IsConnectedRegion`, `border` and `notCorner` on a region built from a few lines, with the witness point when openness fails | `region`, `show`: any of `open`, `closure`, `connected`, `border`, `corner` |
 | `hypermap` | a hypermap's three permutations in cycle notation, the `node * face * edge = 1` check, the Euler table and `genus`, `Planar`/`Plain`/`Cubic`/`Bridgeless`/`Connected`, and a `Coloring` search | `preset`, `show`: any of `cycles`, `relation`, `euler`, `planar`, `plain`, `cubic`, `coloring`, `connected` |
 | `kempe` | Tait's correspondence (edge colour = sum of the two face colours) on a cubic map, the Kempe chains of a colour pair, and a swap you can apply | `preset`, `mode`: `edges` (default) or `faces` |
@@ -119,7 +121,7 @@ Presets, by widget:
 
 | widget | presets |
 |---|---|
-| `map-color` | `checkerboard` (four squares meeting at one point: the diagonal pairs are not adjacent, two colours suffice), `nonvacuity` (the four pairwise adjacent regions of `FourColor/Nonvacuity.lean`: needs four), `wheel5` (a hub ringed by five: needs four), `ring` (six regions around an uncovered hole: needs two), `islands` (one region in two pieces, and then five colours are needed), `blank` (an empty editable grid) |
+| `map-color` | `checkerboard` (four squares meeting at one point: the diagonal pairs are not adjacent, two colours suffice), `nonvacuity` (the four pairwise adjacent regions of `FourColor/Nonvacuity.lean`: needs four), `wheel5` (a hub ringed by five: needs four), `ring` (six regions around an uncovered hole: needs two), `islands` (one region in two pieces, and then these five regions need five colours), `blank` (an empty editable grid) |
 | `region-lab` | `open-square`, `closed-square`, `half-open-square`, `punctured-square`, `two-squares`, `touching-squares`, `four-quadrants` |
 | `hypermap` | `triangle`, `square-2faces`, `tetrahedron`, `cube`, `torus` (genus 1), `custom` (editable cycle notation) |
 | `kempe` | `tetrahedron`, `cube`, `prism5`, `dodecahedron` |
@@ -137,7 +139,7 @@ itself, and test it:
 |---|---|
 | `site/assets/traces.js` | `Color.lean`: the Klein four-group `Color`, `EdgePerm`, `partialTrace`/`completeTrace`/`trace`/`untrace`, `normTail`/`evenTrace`/`evenNormTail`; and `Bulk/{Digits,Flip,Index}.lean`: `digit`, `colourOfDigit`, `digitOfColour`, `partialOf`, `traceOf`, `indexOf` |
 | `site/assets/hypermap.js` | `Hypermap.lean`: the `Hypermap` structure and its one identity, `cycleCount`, `GLink`, `compCount`, `Connected`, `EulerLhs`/`EulerRhs`/`genus`/`Planar`, `dual`; `Geometry.lean`: `Plain`, `Cubic`, `arity`, `Bridgeless`, `Pentagonal`, `cubic_Euler`; `Coloring.lean`: `Hypermap.Coloring`, `FourColorable`, `GraphColoring` |
-| `site/assets/planemap.js` | `RealPlane.lean`, in two decidable models: grid maps (regions as cell sets, `Adjacent` as a shared border segment, corners, `ColorableWith`) and regions that are unions of cells of a line arrangement (`IsOpenRegion`, `regionClosure`, `IsConnectedRegion`, `border`, `notCorner`) |
+| `site/assets/planemap.js` | `RealPlane.lean`, in two decidable models: grid maps (regions as cell sets, `Adjacent` as a common border point lying in at most two region closures — a shared segment, or a bare lattice point with no third region on it — plus corners and `ColorableWith`) and regions that are unions of cells of a line arrangement (`IsOpenRegion`, `regionClosure`, `IsConnectedRegion`, `border`, `notCorner`) |
 | `site/assets/kempe.js` | Tait's correspondence and Kempe chains over `Color`, on cubic maps; the colour sums are `Color.lean`'s `trace` |
 | `site/assets/reduce.js` | `Chromogram.lean`: `GramSymbol`, `matchStep`, `matchg`, `matchpg`, `balanced`, `KempeClosed`, `KempeCoclosure`; plus the shape of the check in `CfReducible.lean` |
 | `site/assets/discharge.js` | `Discharge.lean`, in the dual picture: charge `6 − degree` on the vertices of a triangulation, total 12, where the Lean uses `60 − 10·arity` on faces with total 120 |
@@ -172,10 +174,11 @@ GitHub Pages on every push to `main`.
 vendored proof changes.
 
 **Do not run a plain `lake build` or `4ct/build.sh` for this.** Those build all 821 modules —
-7.5 core-hours of kernel work, with one certificate module peaking at about 20 GB of RAM, so you
-want 24 GB or more free and a machine you can leave alone. The extractor only needs the import
-closure of `FourColor.Main` (60 modules, essentially all of the mathematics and almost none of
-the computation), so build that root alone:
+7.5 core-hours of kernel work, with `FourColor.Bulk.Cfg.Hyb218B` peaking at 20,547 MB of RAM
+(`4ct/scripts/module_cost.tsv`), so you want well over 20 GB free and a machine you can leave
+alone. The extractor only needs the import closure of `FourColor.Main` (60 modules, essentially
+all of the mathematics and almost none of the computation) plus `FourColor.RealPlaneMathlib`,
+61 in all, so build those roots alone:
 
 ```sh
 cd 4ct

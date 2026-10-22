@@ -147,3 +147,6 @@ table.t tr.on td, table.t tr.on th { background: #332f22; }
   svg.diagram-svg, svg.diagram-svg.map { max-width: 100%; }
   table.t td, table.t th { padding: .1rem .25rem; font-size: .8rem; }
 }
+
+/* long inline identifiers must not push narrow screens sideways */
+:not(pre) > code { overflow-wrap: anywhere; }
