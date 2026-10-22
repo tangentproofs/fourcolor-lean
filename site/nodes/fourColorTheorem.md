@@ -131,7 +131,7 @@ quiz:
     type: choice
     choices: ["True", "False"]
     answer: 1
-    explain: "False, and the caveats say so. `FourColor.Bulk.Cfg.*`, `FourColor.Mask.*`, `FourColor.Reduce.All` and `FourColor.Complete` were not built here — one certificate module peaks near 20 GB and this box has 15 GB. Only `FourColor.Main`'s 60-module closure was re-checked."
+    explain: "False, and the caveats say so. `FourColor.Bulk.Cfg.*`, `FourColor.Mask.*`, `FourColor.Reduce.All` and `FourColor.Complete` were not built here — one certificate module peaks near 20 GB and this box has 15 GB. Only `FourColor.Main`'s 60-module closure and the presentations for arities 5, 6, 9, 10 and 11 were re-checked."
   - q: "Does the Lean statement rule out the theorem being vacuously true (no two regions ever `Adjacent`)?"
     type: choice
     choices:

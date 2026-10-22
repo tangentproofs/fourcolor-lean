@@ -560,21 +560,24 @@ function trustPage() {
   <code>Hypermap.not_minimalCounterExample</code> and <code>simpleMap_iff</code> each gives exactly
   <code>[propext, Classical.choice, Quot.sound]</code> — Lean's three standard axioms and nothing else.</li>
   <li><b>FourColor.RealPlaneMathlib</b>, the bridge between the elementary statement and Mathlib's topology.</li>
+  <li><b>Five of the seven unavoidability presentations</b>: <code>Present5</code>, <code>Present6</code>, <code>Present9</code>,
+  <code>Present10</code> and <code>Present11</code> with their generated check modules (149 modules, about an hour on two cores).
+  <code>#print axioms</code> on <code>exclude5</code>, <code>exclude6</code>, <code>exclude9</code>, <code>exclude10</code> and
+  <code>exclude11</code> gives <code>[propext, Classical.choice, Quot.sound]</code>.</li>
   </ul>
 
   <h2>Not built here — upstream's claim</h2>
   <ul>
   <li>The <b>633 reducibility certificates</b> (<code>FourColor.Bulk.Cfg.*</code>, <code>FourColor.Mask.*</code>,
-  <code>FourColor.Reduce.All</code>), the <b>seven unavoidability presentations</b> (the 405 generated
-  <code>FourColor.Present*</code> modules, with <code>Present5</code>…<code>Present11</code> on top of them — none of
-  them is in <code>FourColor.Main</code>'s import closure), and <b><code>FourColor.Complete</code> itself</b>, which is where
+  <code>FourColor.Reduce.All</code>), the presentations for hub arities <b>7 and 8</b> (<code>Present7</code>,
+  <code>Present8</code>: one of their check modules peaks at 9.2 GB), and <b><code>FourColor.Complete</code> itself</b>, which is where
   <code>fourColorTheorem</code> is stated. One certificate module peaks at <b>20.5 GB</b> of RAM and this machine has
   15 GB, so they were not re-run. The axioms of <code>fourColorTheorem</code> itself are therefore upstream's claim, not
   a local re-verification. Upstream's README reports
   <code>FourColor.fourColorTheorem : FourColor.FourColorTheorem depends only on [propext, Classical.choice, Quot.sound]</code>
   and <code>checked 115342 FourColor declarations: no sorries, no extra axioms</code>.</li>
-  <li>In short: <b>this site's maintainers re-checked the mathematics layer, but neither of the two computations the
-  proof rests on.</b></li>
+  <li>In short: <b>this site's maintainers re-checked the mathematics layer and five of the seven presentations, but not the
+  reducibility certificates.</b></li>
   </ul>
 
   <h2>Kernel evaluation, not native code</h2>
